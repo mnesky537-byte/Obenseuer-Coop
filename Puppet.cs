@@ -25,6 +25,7 @@ internal static class Puppet
     private static readonly Dictionary<ulong, Figure> figures = new Dictionary<ulong, Figure>();
     private static readonly Dictionary<ulong, Look> looks = new Dictionary<ulong, Look>();
     private static readonly HashSet<ulong> suppressed = new HashSet<ulong>();
+    private static string modelApplied = "";
     private static int waitScene = int.MinValue;
 
     private sealed class Figure
@@ -123,7 +124,7 @@ internal static class Puppet
         Figure figure;
         if (!figures.TryGetValue(id, out figure) || figure.Shell == null || figure.Visible == visible) return;
         if (visible && suppressed.Contains(id)) return;
-        if (visible && !figure.Built && !TryBuildBody(id, figure)) return;
+        if (visible && !Perf.NoBody && !figure.Built && !TryBuildBody(id, figure)) return;
         figure.Visible = visible;
         if (visible)
         {
@@ -165,6 +166,16 @@ internal static class Puppet
     {
         try
         {
+            // The model switch can be flipped while the game runs, so a change throws the
+            // figures away and they come back drawn the new way.
+            string model = Perf.OtherModel;
+            if (model != modelApplied)
+            {
+                modelApplied = model;
+                RemoveAll();
+                CoopLog.Log.Info("coop: other players are drawn as " + model + " now");
+                return;
+            }
             if (figures.Count == 0) return;
             float blend = 1f - Mathf.Exp(-Smoothing * dt);
             Camera camera = Camera.main;
@@ -352,7 +363,7 @@ internal static class Puppet
         Figure figure = new Figure { Shell = shell, Name = name, Goal = pos, GoalYaw = yaw };
         try
         {
-            figure.Label = BuildLabel(shell, name);
+            if (Perf.OtherModel == "full") figure.Label = BuildLabel(shell, name);
             shell.transform.position = pos;
             shell.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             return figure;
@@ -366,6 +377,7 @@ internal static class Puppet
 
     private static bool TryBuildBody(ulong id, Figure figure)
     {
+        if (Perf.BoxModel) return BuildBox(id, figure);
         float now = Time.unscaledTime;
         int scene = SceneManager.GetActiveScene().handle;
         if (figure.BuildScene != scene)
@@ -413,6 +425,52 @@ internal static class Puppet
         {
             figure.Shell.SetActive(active);
         }
+    }
+
+    // The cheapest thing that still shows where the other player is: one cube, no animator,
+    // no shadows, no collider, one material. Costs a single draw call per peer.
+    private static bool BuildBox(ulong id, Figure figure)
+    {
+        bool active = figure.Shell.activeSelf;
+        figure.Shell.SetActive(false);
+        try
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = "CoopPuppetBox";
+            Collider collider = box.GetComponent<Collider>();
+            if (collider != null) UnityEngine.Object.Destroy(collider);
+            box.transform.SetParent(figure.Shell.transform, false);
+            box.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            box.transform.localScale = new Vector3(0.6f, 1.8f, 0.4f);
+            Renderer renderer = box.GetComponent<Renderer>();
+            if (renderer != null)
+            {
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                if (renderer.material != null) renderer.material.color = ColorOf(id);
+            }
+            figure.Anim = null;
+            figure.Ap = null;
+            figure.Applied = null;
+            figure.Built = true;
+            figure.BuildDelay = 0f;
+            return true;
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("Puppet.box", e);
+            return false;
+        }
+        finally
+        {
+            figure.Shell.SetActive(active);
+        }
+    }
+
+    private static Color ColorOf(ulong id)
+    {
+        float hue = (id % 360UL) / 360f;
+        return Color.HSVToRGB(hue, 0.55f, 0.95f);
     }
 
     private static void LogWaitingOnce()

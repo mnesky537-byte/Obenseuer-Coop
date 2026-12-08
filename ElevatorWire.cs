@@ -250,7 +250,7 @@ internal static class ElevatorRefs
 
     private static void ScanNow()
     {
-        nextScan = Time.unscaledTime + ScanInterval;
+        nextScan = Time.unscaledTime + Perf.Scale(ScanInterval);
         scanned = true;
         cars.Clear();
         keys.Clear();
@@ -274,7 +274,7 @@ internal static class ElevatorRefs
         if (cars.TryGetValue(key, out found) && found != null) return found;
         float now = Time.unscaledTime;
         if (now < nextMiss) return null;
-        nextMiss = now + MissInterval;
+        nextMiss = now + Perf.Scale(MissInterval);
         ScanNow();
         return cars.TryGetValue(key, out found) ? found : null;
     }

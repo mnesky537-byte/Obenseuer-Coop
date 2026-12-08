@@ -28,7 +28,7 @@ internal static class AppearanceSync
             float now = Time.unscaledTime;
             if (SceneChanged()) nextCheck = 0f;
             if (now < nextCheck) return;
-            nextCheck = now + CheckInterval;
+            nextCheck = now + Perf.Scale(CheckInterval);
             List<ulong> others = Session.Peers;
             foreach (ulong id in new List<ulong>(sent.Keys))
             {
@@ -40,7 +40,7 @@ internal static class AppearanceSync
             foreach (ulong id in others)
             {
                 Sent last;
-                if (sent.TryGetValue(id, out last) && last.Text == text && now - last.At < ResendInterval) continue;
+                if (sent.TryGetValue(id, out last) && last.Text == text && now - last.At < Perf.Scale(ResendInterval)) continue;
                 if (Session.Send(id, Channel, text, true))
                 {
                     sent[id] = new Sent { Text = text, At = now };

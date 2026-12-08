@@ -365,7 +365,7 @@ internal static partial class DoorSync
             nextFull = 0f;
         }
         sceneHandle = handle;
-        nextForce = now + 1f;
+        nextForce = now + Perf.Scale(1f);
         doors.Clear();
         lights.Clear();
         changelevels.Clear();

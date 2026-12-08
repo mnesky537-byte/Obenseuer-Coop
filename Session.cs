@@ -15,7 +15,7 @@ internal static partial class Session
     private const int MaxTextLength = 64;
     private const float AutoJoinRetry = 2f;
     private const float AutoJoinTimeout = 30f;
-    private const float JoinAnswerTimeout = 20f;
+    private const float JoinAnswerTimeout = 60f;
     public const int MaxMembers = 4;
     public const string JoinPendingText = "Joining world";
     private static bool hostRequested;

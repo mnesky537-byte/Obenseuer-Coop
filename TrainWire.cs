@@ -269,7 +269,7 @@ internal static class TrainRefs
     {
         float now = Time.unscaledTime;
         if (now < nextScan) return;
-        nextScan = now + ScanInterval;
+        nextScan = now + Perf.Scale(ScanInterval);
         minitrains.Clear();
         switches.Clear();
         UnityEngine.Object[] found = UnityEngine.Object.FindObjectsByType(typeof(Minitrain), FindObjectsSortMode.None);

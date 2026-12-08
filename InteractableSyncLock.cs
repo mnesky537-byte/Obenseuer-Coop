@@ -15,7 +15,7 @@ internal static partial class InteractableSync
 
     private static void ScanLocks(float now)
     {
-        nextLockScan = now + LockEvery;
+        nextLockScan = now + Perf.Scale(LockEvery);
         if (now >= nextLockFind)
         {
             nextLockFind = now + LockFindEvery;

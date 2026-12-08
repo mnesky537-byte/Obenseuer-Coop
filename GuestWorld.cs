@@ -10,7 +10,7 @@ using UnityEngine;
 
 internal static partial class GuestWorld
 {
-    private const float LoadTimeout = 60f;
+    private const float LoadTimeout = 180f;
     private const float SpawnOffset = 1.5f;
     private const float GroundProbeUp = 2f;
     private const float GroundProbeDown = 6f;
@@ -21,7 +21,7 @@ internal static partial class GuestWorld
     private const string HostLeftNotice = "Host left: return to the main menu";
     private const string FollowingNotice = "Host is travelling";
     private const string FollowFailedNotice = "Could not follow the host";
-    private const float TravelTimeout = 90f;
+    private const float TravelTimeout = 180f;
     private const float SpawnDelay = 0.3f;
 
     private static readonly string[] ReservedScenes = new string[] { "Globals", "Info", "Globals.dialogue" };
@@ -44,6 +44,7 @@ internal static partial class GuestWorld
     private static bool loadAborted;
     private static bool followLoad;
     private static float spawnAt;
+    private static float watchAt;
     private static string hostName = "";
     private static float hostX;
     private static float hostY;
@@ -243,7 +244,11 @@ internal static partial class GuestWorld
 
     private static void WatchLoad()
     {
-        if (GuestSession.Current != GuestSession.Phase.Loading) return;
+        if (GuestSession.Current != GuestSession.Phase.Loading)
+        {
+            watchAt = 0f;
+            return;
+        }
         LoadingScreen screen = LoadingScreen.instance;
         if (screen != null && screen.FadeActive) fadeSeen = true;
         else if (fadeSeen)
@@ -251,7 +256,18 @@ internal static partial class GuestWorld
             Abort("the load did not finish");
             return;
         }
-        if (Time.realtimeSinceStartup > GuestSession.Deadline) Abort("the load did not finish in time");
+
+        // Unity stops running the game while the window is in the background, and a long
+        // hitch blocks the main thread the same way, so the load makes no progress there.
+        // Real seconds spent that way must not eat the load budget: every long gap between
+        // ticks is handed back to the deadline, and nothing is aborted while unfocused.
+        float now = Time.realtimeSinceStartup;
+        float gap = watchAt <= 0f ? 0f : now - watchAt;
+        watchAt = now;
+        if (gap > 1.5f) GuestSession.ExtendDeadline(gap);
+        if (!Application.isFocused) return;
+
+        if (now > GuestSession.Deadline) Abort("the load did not finish in time");
     }
 
     private static bool ReleaseIfHome()

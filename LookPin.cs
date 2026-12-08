@@ -118,7 +118,7 @@ internal static class LookPin
         if (repair && (heightRepairs >= HeightRepairLimit || !HeightDrifted(ap))) return;
         float now = Time.unscaledTime;
         if (now < nextApply) return;
-        nextApply = now + RetryInterval;
+        nextApply = now + Perf.Scale(RetryInterval);
         if (SaveData.Busy) return;
         if (repair) heightRepairs++;
         try
@@ -319,7 +319,7 @@ internal static class LookPin
         File.WriteAllText(temp, builder.ToString(), new UTF8Encoding(false));
         if (File.Exists(path)) File.Replace(temp, path, null);
         else File.Move(temp, path);
-        nextStoreAt = Time.unscaledTime + StoreGap;
+        nextStoreAt = Time.unscaledTime + Perf.Scale(StoreGap);
         CoopLog.Log.Info("look pin: the look of " + id + " was stored in " + path);
     }
 

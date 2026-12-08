@@ -66,7 +66,7 @@ internal static partial class ContainerHost
             if (now < digestNoSendBefore) return;
             if (SaveController.Loading || SaveData.Busy) return;
             if (!arrived && now < nextDigest) return;
-            nextDigest = now + DigestInterval;
+            nextDigest = now + Perf.Scale(DigestInterval);
             SendDigest();
         }
         catch (Exception e)

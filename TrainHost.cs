@@ -84,7 +84,7 @@ internal static class TrainHost
             if (scene == null) return;
             PruneLeases(scene, now);
             if (now < next) return;
-            next = now + Interval;
+            next = now + Perf.Scale(Interval);
             List<ulong> peers = Session.PeersInArea(scene);
             if (peers.Count == 0)
             {
@@ -344,7 +344,7 @@ internal static class TrainHost
     private static void PruneLeases(string scene, float now)
     {
         if (now < nextPrune) return;
-        nextPrune = now + PruneInterval;
+        nextPrune = now + Perf.Scale(PruneInterval);
         done.Clear();
         foreach (KeyValuePair<string, ulong> pair in leases)
         {

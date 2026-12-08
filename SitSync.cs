@@ -19,13 +19,13 @@ internal static class SitSync
     {
         float now = Time.unscaledTime;
         if (now < nextCheck || !Session.IsInLobby) return;
-        nextCheck = now + CheckInterval;
+        nextCheck = now + Perf.Scale(CheckInterval);
         Vector3 pos;
         float yaw;
         if (LocalSeat(out pos, out yaw))
         {
             if (sitting && now < nextSend && pos == lastPos && yaw == lastYaw) return;
-            nextSend = now + ResendInterval;
+            nextSend = now + Perf.Scale(ResendInterval);
             sitting = true;
             lastPos = pos;
             lastYaw = yaw;

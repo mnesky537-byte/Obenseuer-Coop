@@ -275,7 +275,7 @@ internal static class TimeSpeed
         sentLive = true;
         sentFactor = factor;
         sentReason = reason;
-        nextRefresh = Time.unscaledTime + RefreshInterval;
+        nextRefresh = Time.unscaledTime + Perf.Scale(RefreshInterval);
         Session.Send(Session.HostId, Channel, "SPEED|" + factor.ToString("F3", Inv) + "|" + reason, true);
         CoopLog.Log.Info("speed local " + factor.ToString("F2", Inv) + " (" + reason + ") sent to the host");
     }
@@ -301,7 +301,7 @@ internal static class TimeSpeed
         }
         awaySince = -1f;
         if (now < nextRefresh) return;
-        nextRefresh = now + RefreshInterval;
+        nextRefresh = now + Perf.Scale(RefreshInterval);
         Session.Send(Session.HostId, Channel, "SPEED|" + sentFactor.ToString("F3", Inv) + "|" + sentReason, true);
     }
 

@@ -38,7 +38,7 @@ internal static partial class DoorSync
             if (!Session.IsInLobby || GameRefs.AreaId == null) return;
             float now = Time.unscaledTime;
             if (now < nextScan) return;
-            nextScan = now + 1f;
+            nextScan = now + Perf.Scale(1f);
             if (!string.Equals(scanScene, GameRefs.AreaId, StringComparison.Ordinal) || sceneHandle != SceneManager.GetActiveScene().handle)
             {
                 ResetScan();
@@ -63,7 +63,7 @@ internal static partial class DoorSync
             }
             if (now >= nextIndex)
             {
-                nextIndex = now + AuthorityIndexEvery;
+                nextIndex = now + Perf.Scale(AuthorityIndexEvery);
                 Index(true);
             }
             bool full = now >= nextFull;
@@ -82,7 +82,7 @@ internal static partial class DoorSync
                 sentCodes[item.Key] = code;
                 changes.Add(EntryOf(item, code));
             }
-            if (full) nextFull = now + 20f;
+            if (full) nextFull = now + Perf.Scale(20f);
             if (full && changes.Count != 0)
             {
                 CoopLog.Log.Info("coop: door sync full resend of " + changes.Count + " doors and switches to " + peers.Count + " peers");

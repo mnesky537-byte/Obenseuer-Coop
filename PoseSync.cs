@@ -36,9 +36,10 @@ internal static class PoseSync
         }
         float now = Time.unscaledTime;
         if (now < nextSend || !Session.IsInLobby || GameRefs.LocalPlayer == null) return;
+        if (!Perf.NeedsPoses) return;
         OpenSewerCharacterController controller = OpenSewerCharacterController.instance;
         if (controller == null || controller.movement == null) return;
-        nextSend = now + SendInterval;
+        nextSend = now + Perf.Scale(SendInterval);
         Vector3 velocity = controller.movement.velocity;
         string text = string.Format(Inv, "{0:F2}|{1}|{2}|{3:F2}", new Vector2(velocity.x, velocity.z).magnitude, controller.isCrouching ? 1 : 0, controller.isGrounded ? 1 : 0, velocity.y);
         Session.SendAll(Channel, text, false);

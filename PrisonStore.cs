@@ -61,7 +61,7 @@ internal static partial class PrisonStore
             TryCapture();
             float now = Time.unscaledTime;
             if (now < nextPoll) return;
-            nextPoll = now + PollSeconds;
+            nextPoll = now + Perf.Scale(PollSeconds);
             if (!Session.IsInLobby) return;
             AskHost();
             ResolveDisk();

@@ -193,14 +193,14 @@ internal static class BedVote
         if (changed) CoopLog.Log.Info("bed " + count.ToString(Inv) + "/" + total.ToString(Inv));
         sentCast = cast;
         castDirty = false;
-        nextCast = now + CastInterval;
+        nextCast = now + Perf.Scale(CastInterval);
         Session.SendAll(Channel, cast, true);
     }
 
     private static void GuestTick(float now)
     {
         if (!inBed || now < nextHeartbeat) return;
-        nextHeartbeat = now + Heartbeat;
+        nextHeartbeat = now + Perf.Scale(Heartbeat);
         Session.Send(Session.HostId, Channel, On, true);
     }
 
@@ -233,7 +233,7 @@ internal static class BedVote
         castDirty = true;
         CoopLog.Log.Info("bed the local player is in bed");
         if (!Session.IsGuest) return;
-        nextHeartbeat = Time.unscaledTime + Heartbeat;
+        nextHeartbeat = Time.unscaledTime + Perf.Scale(Heartbeat);
         Session.Send(Session.HostId, Channel, On, true);
     }
 

@@ -58,7 +58,7 @@ internal static class NpcSync
     {
         float now = Time.unscaledTime;
         if (now < nextSend) return;
-        nextSend = now + SendInterval;
+        nextSend = now + Perf.Scale(SendInterval);
         List<ulong> peers = Session.PeersInArea(here);
         if (peers.Count == 0) return;
         int count = 0;
@@ -165,7 +165,7 @@ internal static class NpcSync
             Release();
             sceneHandle = handle;
         }
-        nextIndex = now + 5f;
+        nextIndex = now + Perf.Scale(5f);
         npcs.Clear();
         foreach (NPCController npc in UnityEngine.Object.FindObjectsByType<NPCController>(FindObjectsSortMode.None))
         {

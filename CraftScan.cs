@@ -50,12 +50,12 @@ internal static partial class CraftHost
             Drain();
             if (now >= nextPresence)
             {
-                nextPresence = now + PresenceEvery;
+                nextPresence = now + Perf.Scale(PresenceEvery);
                 Arrivals(scene);
             }
             bool full = now >= nextResend;
             if (!full && arrived.Count == 0) return;
-            if (full) nextResend = now + ResendEvery;
+            if (full) nextResend = now + Perf.Scale(ResendEvery);
             List<ulong> peers = full ? Session.PeersInArea(scene) : new List<ulong>(arrived);
             arrived.Clear();
             if (peers.Count == 0) return;

@@ -119,8 +119,8 @@ internal static class GuestProfile
             if (CoopDebug.On("prof")) CoopDebug.Event("prof", "skip", "the capture asked for by '" + reason + "' was skipped, the game is saving");
             return;
         }
-        nextAllowed = now + Debounce;
-        nextPeriodic = now + Periodic;
+        nextAllowed = now + Perf.Scale(Debounce);
+        nextPeriodic = now + Perf.Scale(Periodic);
         string error;
         byte[] bytes = Build(out error);
         if (bytes == null)
@@ -321,7 +321,7 @@ internal static class GuestProfile
         pendingAt = Time.unscaledTime;
         lastSend = 0f;
         ackedSha = "";
-        nextPeriodic = Time.unscaledTime + Periodic;
+        nextPeriodic = Time.unscaledTime + Perf.Scale(Periodic);
         CoopLog.Log.Info("coop: the profile is staged for the host (" + bytes.Length + " bytes, " + pendingSha + ", " + reason + ")");
     }
 
@@ -352,7 +352,7 @@ internal static class GuestProfile
         if (!Session.IsGuest || !GuestSession.InHostWorld || SaveData.Busy) return;
         float now = Time.unscaledTime;
         if (now < nextTransfer) return;
-        nextTransfer = now + Debounce;
+        nextTransfer = now + Perf.Scale(Debounce);
         FlushNow("a transfer moved items or money");
     }
 

@@ -51,7 +51,7 @@ internal static class CoopDebug
         try
         {
             if (installed) return;
-            enabled = config.Bind("Debug", "Enabled", true, "Writes the co-op diagnostic lines to the log. The debug key flips it while the game runs. Keep it on for a playtest so the log proves what each system did.");
+            enabled = config.Bind("Debug", "Enabled", false, "Writes the co-op diagnostic lines to the log. The debug key flips it while the game runs. Off by default because the door, container and interact lines cost main thread time; press F10 when a log is needed.");
             verbose = config.Bind("Debug", "Verbose", false, "Adds the per event detail lines on top of the summary ones. The detail lines are the payload bodies and the per peer rows.");
             systems = config.Bind("Debug", "Systems", "all", "The debug tags that write lines, as a comma list, for example item,door,quest. all turns every tag on.");
             toggleKey = config.Bind("Debug", "ToggleKey", KeyCode.F10, "Flips the co-op debug lines on and off while the game runs.");

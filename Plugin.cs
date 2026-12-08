@@ -41,12 +41,16 @@ public class Plugin : BaseUnityPlugin
     private void Awake()
     {
         Instance = this;
+        Perf.Bind(Config);
+        Ballast.Bind(Config);
+        Boost.Bind(Config);
         syncLooks = Config.Bind("Coop", "SendLook", true, "Sends your look to the other players. A look received from another player is always applied to their puppet. The old SyncLooks key is no longer read.");
         mirrorPuppet = Config.Bind("General", "DebugMirrorPuppet", false, "Solo test: spawns a puppet of the local player 2 m in front. Its look follows SyncLooks.");
         clockSnapMinutes = Config.Bind("General", "ClockSnapMinutes", 5f, "Guest clock: a drift from the host clock above this many game minutes snaps at once. Smaller drift is glided.");
         clockSmoothSeconds = Config.Bind("General", "ClockSmoothSeconds", 2f, "Guest clock: time constant, in real seconds, for gliding toward the host clock.");
         hostKey = Keybinds.Register(PluginGuid, "host", "Host co-op lobby", KeyCode.F8);
         leaveKey = Keybinds.Register(PluginGuid, "leave", "Leave co-op lobby", KeyCode.F7);
+        CoopTeleport.Install();
         AppearanceSync.Enabled = syncLooks.Value;
         WorldSync.SnapMinutes = clockSnapMinutes.Value;
         WorldSync.SmoothSeconds = clockSmoothSeconds.Value;
@@ -205,6 +209,8 @@ public class Plugin : BaseUnityPlugin
             ItemHost.ForgetDrops();
         };
         PlayerLook.Changed += AppearanceSync.OnChanged;
+        Boost.Install();
+        Ballast.Start();
         CoopLog.Log.Info("Obenseuer Co-op " + Version + " started on " + Core.GameBuild);
     }
 
@@ -223,7 +229,11 @@ public class Plugin : BaseUnityPlugin
         TickPopup();
         try
         {
+            Perf.Frame();
+            Boost.LateInstall();
             LapStart();
+            CoopTeleport.Tick();
+            Lap("CoopTeleport.Tick");
             if (Pressed(hostKey)) HostKey();
             Lap("keys");
             if (Pressed(leaveKey)) LeaveKey();

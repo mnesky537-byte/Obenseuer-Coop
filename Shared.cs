@@ -46,7 +46,7 @@ internal static class Shared
         {
             float now = Time.unscaledTime;
             if (now < nextPrune) return;
-            nextPrune = now + PruneInterval;
+            nextPrune = now + Perf.Scale(PruneInterval);
             gone.Clear();
             foreach (KeyValuePair<string, Stored> pair in answers)
             {

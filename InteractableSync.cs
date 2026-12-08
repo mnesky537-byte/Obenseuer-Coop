@@ -448,7 +448,7 @@ internal static partial class InteractableSync
             }
             if (rates.Count != 0 && now >= nextPrune)
             {
-                nextPrune = now + PruneEvery;
+                nextPrune = now + Perf.Scale(PruneEvery);
                 PruneRates();
             }
         }

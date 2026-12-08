@@ -132,6 +132,11 @@ internal static class GuestSession
             + (followed ? ", " + Secs(followedFor) + " since the travel" : "") + ", area " + (area == null ? "none" : area) + ", scene " + scene);
     }
 
+    internal static void ExtendDeadline(float seconds)
+    {
+        if (phase == Phase.Loading && deadline > 0f) deadline += seconds;
+    }
+
     internal static void MarkFollowing(string sceneName, float timeout)
     {
         following = true;

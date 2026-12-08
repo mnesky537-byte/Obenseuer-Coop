@@ -119,30 +119,30 @@ internal static class BuildRecon
             }
             if (now >= nextIndex)
             {
-                nextIndex = now + IndexInterval;
+                nextIndex = now + Perf.Scale(IndexInterval);
                 Reindex();
             }
             if (Arrivals())
             {
                 nextManifest = 0f;
-                nextLock = now + LockInterval;
+                nextLock = now + Perf.Scale(LockInterval);
                 SendTombstones(0UL);
                 SendLocks(0UL);
             }
             if (now >= nextScan)
             {
-                nextScan = now + ScanInterval;
+                nextScan = now + Perf.Scale(ScanInterval);
                 Scan();
                 PruneTombstones(now);
             }
             if (now >= nextManifest)
             {
-                nextManifest = now + ManifestInterval;
+                nextManifest = now + Perf.Scale(ManifestInterval);
                 SendManifest(0UL);
             }
             if (now >= nextLock)
             {
-                nextLock = now + LockInterval;
+                nextLock = now + Perf.Scale(LockInterval);
                 SendLocks(0UL);
             }
         }

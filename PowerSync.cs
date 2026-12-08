@@ -158,7 +158,7 @@ internal static class PowerSync
             }
             bool poll = now >= nextScan;
             if (!poll && !gridDirty && dirty.Count == 0) return;
-            if (poll) nextScan = now + 1f;
+            if (poll) nextScan = now + Perf.Scale(1f);
             if (now >= nextIndex) Reindex(now);
             if (!FreeRoam.IAmAuthority)
             {
@@ -188,7 +188,7 @@ internal static class PowerSync
             }
             dirty.Clear();
             gridDirty = false;
-            if (full) nextFull = now + 20f;
+            if (full) nextFull = now + Perf.Scale(20f);
             SendChanges();
             if (CoopDebug.On("power") && (changes.Count > 0 || full)) CoopDebug.Event("power", "scan", changes.Count + " station changes of " + stations.Count + " indexed stations" + (full ? ", this scan was a full resend" : "") + ", " + Session.Peers.Count + " peers in the lobby");
         }
@@ -234,7 +234,7 @@ internal static class PowerSync
 
     private static void Reindex(float now)
     {
-        nextIndex = now + 5f;
+        nextIndex = now + Perf.Scale(5f);
         Dictionary<string, Station> old = new Dictionary<string, Station>(stations);
         stations.Clear();
         foreach (CraftingBase craft in UnityEngine.Object.FindObjectsByType<CraftingBase>(FindObjectsSortMode.None))

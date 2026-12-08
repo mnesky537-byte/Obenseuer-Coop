@@ -129,7 +129,7 @@ internal static class AnimalSync
     {
         float now = Time.unscaledTime;
         if (now < nextSend) return;
-        nextSend = now + SendInterval;
+        nextSend = now + Perf.Scale(SendInterval);
         List<ulong> peers = Session.PeersInArea(here);
         if (peers.Count == 0) return;
         int count = 0;
@@ -345,7 +345,7 @@ internal static class AnimalSync
         int handle = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
         bool changed = handle != sceneHandle;
         if (!changed && !unknown && Time.unscaledTime < nextScan) return;
-        nextScan = Time.unscaledTime + 3f;
+        nextScan = Time.unscaledTime + Perf.Scale(3f);
         if (changed)
         {
             Release();

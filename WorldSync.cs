@@ -415,14 +415,14 @@ internal static class WorldSync
             sentCounter = counter;
             sentScale = scale;
             sentPaused = paused;
-            nextClock = now + ClockInterval;
+            nextClock = now + Perf.Scale(ClockInterval);
             Broadcast(string.Format(Inv, "CLK|{0:F4}|{1}|{2}|{3}|{4}|{5:F4}|{6}", time.CurrentTimelineValue, year, month, day, counter, scale, paused ? 1 : 0), changed);
         }
         WeatherManager weather = WeatherManager.instance;
         if (weather != null && (weatherDue || now >= nextWeather))
         {
             weatherDue = false;
-            nextWeather = now + WeatherInterval;
+            nextWeather = now + Perf.Scale(WeatherInterval);
             Broadcast(string.Format(Inv, "WEA|{0}|{1:F2}", weather.ActiveWeatherIndex(), lastTransition), true);
         }
     }

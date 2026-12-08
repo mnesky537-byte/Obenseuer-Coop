@@ -7,30 +7,14 @@
     <OutputPath>bin\$(LoaderOut)</OutputPath>
     <CoreDll Condition="'$(CoreDll)' == ''">$(GameDir)/BepInEx/plugins/ObenseuerCore/ObenseuerCore$(FrameworkFileSuffix).dll</CoreDll>
     <WebUiDll Condition="'$(WebUiDll)' == ''">$(GameDir)/BepInEx/plugins/ObenseuerCore.WebUi/ObenseuerCore.WebUi$(FrameworkFileSuffix).dll</WebUiDll>
-    <NoStdLib>true</NoStdLib>
-    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>false</NoStdLib>
+    <DisableImplicitFrameworkReferences>false</DisableImplicitFrameworkReferences>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningsNotAsErrors>1685</WarningsNotAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="mscorlib">
-      <HintPath>$(ManagedDir)/mscorlib.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="netstandard">
-      <HintPath>$(ManagedDir)/netstandard.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="System">
-      <HintPath>$(ManagedDir)/System.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="System.Core">
-      <HintPath>$(ManagedDir)/System.Core.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
     <Reference Include="UnityEngine">
       <HintPath>$(ManagedDir)/UnityEngine.dll</HintPath>
       <Private>false</Private>
@@ -125,14 +109,12 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(Loader)' == 'BepInEx5'">
-    <PackageReference Include="BepInEx.BaseLib" Version="$(BepInEx5BaseLibVersion)" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
-    <PackageReference Include="HarmonyX" Version="$(HarmonyX5Version)" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
     <Reference Include="BepInEx">
-      <HintPath>$(PkgBepInEx_BaseLib)/lib/net35/BepInEx.dll</HintPath>
+      <HintPath>$(BepInExCore)/BepInEx.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="0Harmony">
-      <HintPath>$(PkgHarmonyX)/lib/net35/0Harmony.dll</HintPath>
+      <HintPath>$(BepInExCore)/0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

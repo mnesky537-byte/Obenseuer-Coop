@@ -51,6 +51,7 @@ public class Plugin : BaseUnityPlugin
         WorldSync.SnapMinutes = clockSnapMinutes.Value;
         WorldSync.SmoothSeconds = clockSmoothSeconds.Value;
         WorldHooks.Install();
+        CoopLog.Log.Info("steam profiler: " + SteamProfiler.Install());
         NewGameAdopt.Install();
         BuildHost.Init();
         BuildGuest.Init();
@@ -76,6 +77,7 @@ public class Plugin : BaseUnityPlugin
         HostTravel.Install();
         FreeRoam.Install();
         Solo.Install();
+        SaveDataCompat.Install();
         LookPin.Install();
         CoopMap.Install();
         if (!PrisonLocal.Install()) CoopLog.Log.Error("the prison hooks did not install, per player prison cells are off");
@@ -208,7 +210,10 @@ public class Plugin : BaseUnityPlugin
 
     private void OnGUI()
     {
+        System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew();
         CoopUi.Draw();
+        guiMs += w.Elapsed.TotalMilliseconds;
+        guiCalls++;
     }
 
     private void Update()
@@ -218,52 +223,148 @@ public class Plugin : BaseUnityPlugin
         TickPopup();
         try
         {
+            LapStart();
             if (Pressed(hostKey)) HostKey();
+            Lap("keys");
             if (Pressed(leaveKey)) LeaveKey();
+            Lap("keys");
             Session.Tick();
+            Lap("Session.Tick");
             CoopDebug.Tick();
+            Lap("CoopDebug.Tick");
             Shared.Tick();
+            Lap("Shared.Tick");
             Publish();
+            Lap("Publish");
             PoseSync.Tick();
+            Lap("PoseSync.Tick");
             NewGameAdopt.Tick();
+            Lap("NewGameAdopt.Tick");
             WorldShip.Tick();
+            Lap("WorldShip.Tick");
             GuestWorld.Tick();
+            Lap("GuestWorld.Tick");
             HostTravel.Tick();
+            Lap("HostTravel.Tick");
             GuestProfile.Tick();
+            Lap("GuestProfile.Tick");
             WorldSync.Tick();
+            Lap("WorldSync.Tick");
             TickBuild();
+            Lap("TickBuild");
             FreeRoam.WatchAuthority();
+            Lap("FreeRoam.WatchAuthority");
             PowerSync.Tick();
+            Lap("PowerSync.Tick");
             DoorSync.Tick();
+            Lap("DoorSync.Tick");
             TickItems();
+            Lap("TickItems");
             SlotGuest.Tick();
+            Lap("SlotGuest.Tick");
             SaunaHost.Tick();
+            Lap("SaunaHost.Tick");
             SaunaGuest.Tick();
+            Lap("SaunaGuest.Tick");
             QuestHost.Tick();
+            Lap("QuestHost.Tick");
             QuestGuest.Tick();
+            Lap("QuestGuest.Tick");
             VendHost.Tick();
+            Lap("VendHost.Tick");
             VendGuest.Tick();
+            Lap("VendGuest.Tick");
             FreeRoam.Tick();
+            Lap("FreeRoam.Tick");
             Solo.Tick();
+            Lap("Solo.Tick");
             CoopUi.Tick();
+            Lap("CoopUi.Tick");
             CoopChat.Tick();
+            Lap("CoopChat.Tick");
             TimerScale.Tick(Time.unscaledTime);
+            Lap("TimerScale.Tick");
             NpcSync.Tick();
+            Lap("NpcSync.Tick");
             LiquidSync.Tick();
+            Lap("LiquidSync.Tick");
             InteractableSync.Tick();
+            Lap("InteractableSync.Tick");
             InteractableSync.ManifestTick();
+            Lap("InteractableSync.ManifestTick");
             AnimalSync.Tick();
+            Lap("AnimalSync.Tick");
             LookPin.Tick();
+            Lap("LookPin.Tick");
             AppearanceSync.Tick();
+            Lap("AppearanceSync.Tick");
             if (mirrorPuppet.Value) Mirror();
+            Lap("Mirror");
             DrivePuppets();
+            Lap("DrivePuppets");
             CoopMap.Tick();
+            Lap("CoopMap.Tick");
             Puppet.Tick(Time.deltaTime);
+            Lap("Puppet.Tick");
+            ProfReport();
         }
         catch (Exception e)
         {
             CoopLog.Once("Plugin.Update", e);
         }
+    }
+
+    // Frame-stall diagnostics: names the co-op tick that took longer than SlowTickMs.
+    private const double SlowTickMs = 250.0;
+    private static readonly System.Diagnostics.Stopwatch lapWatch = new System.Diagnostics.Stopwatch();
+    private static readonly Dictionary<string, double> profMs = new Dictionary<string, double>();
+    private static float profNextReport;
+    private static double guiMs;
+    private static int guiCalls;
+    private static int profFrameMark;
+    private static int profGcMark;
+
+    private static void LapStart()
+    {
+        lapWatch.Reset();
+        lapWatch.Start();
+    }
+
+    private static void Lap(string name)
+    {
+        double ms = lapWatch.Elapsed.TotalMilliseconds;
+        if (ms > SlowTickMs) CoopLog.Log.Warn("coop: slow tick " + name + " took " + ms.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " ms");
+        double prev;
+        if (profMs.TryGetValue(name, out prev)) profMs[name] = prev + ms; else profMs[name] = ms;
+        lapWatch.Reset();
+        lapWatch.Start();
+    }
+
+    // Aggregated profile: total ms per tick over the last window, biggest first.
+    private static void ProfReport()
+    {
+        if (Time.unscaledTime < profNextReport) return;
+        profNextReport = Time.unscaledTime + 10f;
+        int frames = Time.frameCount - profFrameMark;
+        profFrameMark = Time.frameCount;
+        int gc0 = GC.CollectionCount(0) - profGcMark;
+        profGcMark = GC.CollectionCount(0);
+        if (profMs.Count == 0) return;
+        List<KeyValuePair<string, double>> list = new List<KeyValuePair<string, double>>(profMs);
+        list.Sort(delegate(KeyValuePair<string, double> a, KeyValuePair<string, double> b) { return b.Value.CompareTo(a.Value); });
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        sb.Append("prof: window 10s | frames ").Append(frames).Append(" | gc0 ").Append(gc0);
+        sb.Append(" | GUI ").Append(guiMs.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(" ms in ").Append(guiCalls).Append(" calls");
+        sb.Append(" | RunCallbacks ").Append(SteamProfiler.TotalMs.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(" ms in ").Append(SteamProfiler.Calls).Append(" calls");
+        for (int i = 0; i < list.Count && i < 10; i++)
+        {
+            sb.Append(" | ").Append(list[i].Key).Append(" ").Append(list[i].Value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(" ms");
+        }
+        CoopLog.Log.Info(sb.ToString());
+        profMs.Clear();
+        guiMs = 0.0;
+        guiCalls = 0;
+        SteamProfiler.Reset();
     }
 
     private static bool Pressed(ModKeybind key)

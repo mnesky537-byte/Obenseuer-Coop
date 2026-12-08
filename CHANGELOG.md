@@ -1,6 +1,6 @@
 # CHANGELOG — Obenseuer Co-op (форк)
 
-История исправления производительности мода Obenseuer Co-op 0.12.2.
+История форка: исправление производительности мода Obenseuer Co-op 0.12.2 и меню конфига по Esc.
 Ветка-основа: `axewoo/Obenseuer-Coop`, `fixes-game-0.5.19`.
 Дата работ: 08.12.2026. Машина: Ryzen 5 4500, RX 6650 XT 8 ГБ, 16 ГБ DDR4-2666 (один канал), Windows 11, игра 0.5.19 (buildid 26404221).
 
@@ -8,14 +8,22 @@
 
 ## Инструкция для агентов (обязательна)
 
-Прочитал этот файл — дальше работай только так. Без этих шагов изменения в `main` не попадают.
+Прочитал этот файл — дальше работай только так. Инструкция рассчитана на любой компьютер: пути не хардкодятся, а находятся по месту. Конкретные пути машины владельца — только примеры (см. §2).
 
-1. **Собери.** `C:\Users\mnesk\dotnet\dotnet.exe build ObenseuerCoop.csproj -c Release -p:Loader=BepInEx5 -p:GameDir="C:\Program Files (x86)\Steam\steamapps\common\Obenseuer"` — 0 ошибок и 0 предупреждений. Для BepInEx 6 — без `-p:Loader`.
-2. **Проверь в игре, а не только сборкой.** Положи DLL в `BepInEx\plugins\ObenseuerCoop\`, запусти `Obenseuer.exe`, дойди до затронутого места, посмотри `BepInEx\logs\obenseuer.coop.log` на исключения. Для UI — скриншот окна.
-3. **Запиши изменение в этот файл:** дата, что, зачем, как проверено, что применяется в реальном времени и что требует рестарта или перезахода.
-4. **Обнови README.md**, если поменялись установка, клавиши или поведение.
-5. **Запушь** через deploy key: `C:\Users\mnesk\git\cmd\git.exe -C C:\Users\mnesk\obenseuer-coop\repo pull --rebase`, затем `git add`, `git commit`, `git push origin main`. SSH-хост `github-obenseuer` и ключ уже настроены.
-6. Не коммить `bin/`, `obj/`, конфиги машины, сейвы и тестовые скриншоты. Не пушь без теста. Поднимай `Plugin.Version`, если меняется совместимость лобби.
+1. **Найди корень репозитория.** `git rev-parse --show-toplevel` или папка, где лежит этот `CHANGELOG.md` рядом с `ObenseuerCoop.csproj`. Все команды ниже — из неё.
+2. **Проверь инструменты.**
+   - `git --version`. Если git нет: Windows — `C:\Program Files\Git\cmd\git.exe`, `C:\Users\<user>\git\cmd\git.exe`; Linux/macOS — пакетный менеджер.
+   - `dotnet --version` (нужен .NET SDK 8). Если SDK нет — `dotnet-install.ps1` (Windows) или `dotnet-install.sh` (Linux) в профиль, без админа.
+3. **Найди игру.** Сборка ссылается на DLL игры, без неё проект не соберётся. Порядок: `-p:GameDir=...` → переменная `OBENSEUER_DIR` → `GameDir.user.props` в корне репо → стандартные библиотеки Steam. Папки библиотек перечислены в `steamapps\libraryfolders.vdf` (строки `"path"`), игра лежит в `<library>\steamapps\common\Obenseuer`. На Linux/Proton — `~/.local/share/Steam/steamapps/common/Obenseuer` (сборка там не проверялась).
+4. **Собери.** `dotnet build ObenseuerCoop.csproj -c Release -p:Loader=BepInEx5 -p:GameDir="<game dir>"`. Для BepInEx 6 — без `-p:Loader`. Нужно 0 ошибок и 0 предупреждений.
+5. **Проверь в игре, а не только сборкой.** Скопируй DLL в `<game>\BepInEx\plugins\ObenseuerCoop\`, запусти `Obenseuer.exe` (Steam должен быть запущен), дойди до затронутого места и посмотри `<game>\BepInEx\logs\obenseuer.coop.log` на исключения. Для UI — скриншот окна. Если игры или Steam на машине нет — честно напиши, что проверена только сборка, не выдавай это за тест и не пушь поведенческие изменения.
+6. **Сверь версию игры.** Ветка рассчитана на 0.5.19 (buildid 26404221). На другой версии сначала убедись, что мод грузится и хуки встали, и укажи версию игры в записи.
+7. **Запиши изменение в этот файл:** дата, что, зачем, как проверено (машина, версия игры), что применяется в реальном времени, что требует рестарта или перезахода.
+8. **Обнови README.md**, если поменялись установка, клавиши или поведение.
+9. **Запушь.** `git pull --rebase`, затем `git add`, `git commit`, `git push origin main`.
+   - На машине владельца remote — `git@github-obenseuer:mnesky537-byte/Obenseuer-Coop.git`: ключ `~/.ssh/obenseuer_deploy` и хост `github-obenseuer` уже прописаны в `~/.ssh/config`, возиться с ключами не нужно.
+   - На другой машине используй свои учётные данные (HTTPS-токен или свой SSH-ключ) либо открой PR. Чужой deploy key не копируй, не коммить и не пересылай.
+10. **Не коммить** `bin/`, `obj/`, `BepInEx/config`, сейвы, скриншоты и тестовые логи. Не пушь без теста. Поднимай `Plugin.Version`, если меняется совместимость лобби.
 
 ---
 

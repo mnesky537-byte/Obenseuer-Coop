@@ -170,6 +170,12 @@ internal static class BuildHost
             Enqueue(from, BuildWire.Ack(m.ReqId, false, reason));
             return;
         }
+        // The requester gets the piece through Give, every other guest has to lose it too.
+        foreach (ulong peer in Session.Peers)
+        {
+            if (peer == from) continue;
+            Enqueue(peer, BuildWire.Del(m.Scene, m.SyncId));
+        }
         Enqueue(from, BuildWire.Give(m.ReqId, item.Id, item.Skin, item.AltPrefab));
         Enqueue(from, BuildWire.Ack(m.ReqId, true, ""));
         if (CoopDebug.On("build")) CoopDebug.Event("build", "take", "gave piece " + item.Id + " to " + from + " req " + m.ReqId);

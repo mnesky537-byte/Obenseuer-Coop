@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
+using UnityEngine;
+
+// Trash piles are FurnitureTrash components with their own GUID, and nothing in the mod
+// touches them: a guest cleaned a pile, kept the junk, and the host still saw the pile.
+// The guest takes locally (the items land in their own inventory, which is theirs anyway)
+// and tells the host the GUID. The host drops its copy and tells the other guests.
+internal static class TrashSync
+{
+    public const string Channel = "obenseuer.coop.trash";
+    private const string TakeTag = "TAKE|";
+    private const string GoneTag = "GONE|";
+
+    private static readonly HashSet<string> removed = new HashSet<string>(StringComparer.Ordinal);
+
+    public static bool Install()
+    {
+        try
+        {
+            MethodBase take = AccessTools.Method(typeof(FurnitureTrash), "Take", Type.EmptyTypes);
+            if (take == null)
+            {
+                CoopLog.Log.Info("trash: FurnitureTrash.Take was not found, trash sync is off");
+                return false;
+            }
+            Harmony harmony = new Harmony(Plugin.PluginGuid + ".trash");
+            harmony.Patch(take, postfix: new HarmonyMethod(typeof(TrashSync), "TakePostfix"));
+            CoopLog.Log.Info("trash: trash sync installed");
+            return true;
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("TrashSync.Install", e);
+            return false;
+        }
+    }
+
+    // Runs on the machine that took the pile, before anything else happens with it.
+    public static void TakePostfix(FurnitureTrash __instance)
+    {
+        try
+        {
+            if (!Session.IsInLobby || !Session.IsGuest || !GuestSession.InHostWorld) return;
+            if (__instance == null) return;
+            string guid = __instance.GUID;
+            if (string.IsNullOrEmpty(guid)) return;
+            if (!removed.Add(guid)) return;
+            Session.Send(Session.HostId, Channel, TakeTag + guid, true);
+            CoopLog.Log.Info("trash: took " + guid + ", the host was told");
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("TrashSync.Take", e);
+        }
+    }
+
+    public static void Handle(ulong from, string text)
+    {
+        try
+        {
+            if (text == null) return;
+            if (text.StartsWith(TakeTag, StringComparison.Ordinal))
+            {
+                if (!Session.IsHost) return;
+                if (!Session.Peers.Contains(from)) return;
+                string guid = text.Substring(TakeTag.Length).Trim();
+                if (guid.Length == 0) return;
+                bool gone = Drop(guid);
+                CoopLog.Log.Info("trash: " + from + " took " + guid + ", dropped here: " + gone);
+                Session.SendAll(Channel, GoneTag + guid, false);
+                return;
+            }
+            if (text.StartsWith(GoneTag, StringComparison.Ordinal))
+            {
+                string guid = text.Substring(GoneTag.Length).Trim();
+                if (guid.Length == 0) return;
+                Drop(guid);
+            }
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("TrashSync.Handle", e);
+        }
+    }
+
+    // Finds the pile by GUID and removes it. FindObjectsOfType is deliberately avoided here:
+    // it is obsolete in this Unity version and the project builds with warnings as errors.
+    private static bool Drop(string guid)
+    {
+        if (!removed.Add(guid)) return false;
+        try
+        {
+            FurnitureTrash[] all = Resources.FindObjectsOfTypeAll<FurnitureTrash>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                FurnitureTrash pile = all[i];
+                if (pile == null) continue;
+                if (!string.Equals(pile.GUID, guid, StringComparison.Ordinal)) continue;
+                GameObject go = pile.gameObject;
+                if (go == null || !go.scene.IsValid()) continue;
+                UnityEngine.Object.Destroy(go);
+                return true;
+            }
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("TrashSync.Drop", e);
+        }
+        return false;
+    }
+}

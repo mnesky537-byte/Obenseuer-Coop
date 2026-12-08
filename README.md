@@ -1,8 +1,16 @@
-# Obenseuer Co-op
+# Obenseuer Co-op — Spacewar fork
 
 Play Obenseuer with your friends. One player hosts their save, and up to three friends join their world through a Steam lobby.
 
 The host's world is the real one. Guests play inside a copy of it, and everything they do goes through the host. A guest's own saves are never touched. The host keeps each guest's inventory and money, so a guest who rejoins later picks up where they left off.
+
+This is a fork of [Obenseuer Co-op](https://github.com/axewoo/Obenseuer-Coop) 0.12.2 (`fixes-game-0.5.19`). The game runs through **Spacewar (AppID 480)**: Steam sees it under that AppID, so hosting, inviting and joining a lobby work the same way for everyone in it.
+
+## What this fork changes
+
+- **The game launches through Spacewar (AppID 480).** The SpacewarLink plugin binds the Steam layer to AppID 480 before the game initialises Steam, writes `steam_appid.txt` and stops Steam from relaunching the game under its own AppID. `SteamFix64.dll` makes a current Steam client accept that AppID. Steam lists you as playing Spacewar, and the lobby works normally.
+- **A profiler.** Every 10 seconds the mod writes one `prof:` line to the log: frames, GC collections, GUI time and the most expensive co-op ticks.
+- **Build fixes.** A fresh checkout builds: the project targets the .NET Framework 4.7.2 reference assemblies and takes `BepInEx.dll` and `0Harmony.dll` from the BepInEx core folder, so it needs no BepInEx NuGet packages.
 
 ## What is shared
 
@@ -21,19 +29,26 @@ The host's world is the real one. Guests play inside a copy of it, and everythin
 
 ## Requirements
 
-- Obenseuer on Steam
+- Obenseuer 0.5.19, with the Steam client running
 - BepInEx 6 (Unity.Mono, x64) or BepInEx 5.4.23 or newer (Mono, x64)
 - [Obenseuer Modding Framework](https://github.com/NomadsReach/Obenseuer-Modding-Framework) 0.9.0 or newer, including its WebUi module. Without WebUi you get a simpler lobby panel.
 
-Everyone in a lobby needs the same version of this mod. A lobby refuses a player on a different version. Mixing BepInEx 5 and BepInEx 6 players is fine.
+Everyone in a lobby needs the same build of this mod. A lobby refuses a player on a different version. Mixing BepInEx 5 and BepInEx 6 players is fine.
 
 ## Install
 
-1. Install BepInEx and the Obenseuer Modding Framework.
+1. Install BepInEx and the Obenseuer Modding Framework for your loader.
 2. Make a folder `BepInEx\plugins\ObenseuerCoop\` in the game folder.
 3. Copy the DLL for your loader into it, along with the `web` folder:
    - BepInEx 6: `ObenseuerCoop.dll`
    - BepInEx 5: `ObenseuerCoop.BepInEx5.dll`
+
+   Both come out of `bin\` and `bin\be5\` when you build from source, and the `web` folder is copied next to them automatically.
+4. Copy `SpacewarLink.dll`, `SteamFix64.dll` and `SteamFix.ini` into `BepInEx\plugins\SpacewarLink\`. On the first launch the plugin creates `BepInEx\config\obenseuer.coop.spacewar.cfg` and writes `steam_appid.txt` (`480`) next to `Obenseuer.exe`.
+5. In that config set `ShowStatus = false`.
+6. Start Steam, then run `Obenseuer.exe` from the game folder.
+
+Do not disable SpacewarLink or SteamFix64. Without them the game gets AppID 0 and the lobby does not work.
 
 ## Playing
 
@@ -58,6 +73,15 @@ When the host leaves or closes the game, everyone else goes back to the main men
 | F7 / F8 | After dying: respawn outside your apartment door / load a save (host) or rejoin the host (guest) |
 
 F8 and F7 can be rebound in the Mods menu under Mod Keybinds. The chat keys are in the config file.
+
+## Spacewar files
+
+| File | What it does |
+|---|---|
+| `steam_appid.txt` next to `Obenseuer.exe` | Holds `480`. SpacewarLink writes it next to the game executable. |
+| `BepInEx\plugins\SpacewarLink\SpacewarLink.dll` | Binds the Steam layer to AppID 480, initialises Steam before the game does, blocks Steam from relaunching the game under its own AppID, and creates a `SteamManager` if the scene has none. |
+| `BepInEx\plugins\SpacewarLink\SteamFix64.dll` + `SteamFix.ini` | Makes a current Steam client accept AppID 480. Without it the game gets AppID 0. `SteamFix.ini` also keeps the Steam overlay off. |
+| `BepInEx\config\obenseuer.coop.spacewar.cfg` | The plugin's settings. `Force`, `AppId = 480`, `WriteAppIdFile`, `BlockRestart` and `EarlyInit` are the ones that make the launch work. |
 
 ## Settings
 
@@ -94,7 +118,15 @@ That builds the BepInEx 6 version to `bin\`. For BepInEx 5:
 
 That one goes to `bin\be5\`.
 
-The build looks for the game in the default Steam folder. Set it with `-p:GameDir=...`, the `OBENSEUER_DIR` environment variable, or a `GameDir.user.props` file in the repo root.
+The build takes every reference from the game folder and the BepInEx core folder; there are no NuGet packages to restore. It looks for the game in the default Steam folder. Set it with `-p:GameDir=...`, the `OBENSEUER_DIR` environment variable, or a `GameDir.user.props` file in the repo root. If the BepInEx core is somewhere else, pass `-p:BepInExCore=...`.
+
+The framework DLLs must be installed for the same loader you build: `ObenseuerCore` and `ObenseuerCore.WebUi` for BepInEx 6, or their `.BepInEx5` flavours for BepInEx 5.
+
+## Credits
+
+- [Obenseuer Co-op](https://github.com/axewoo/Obenseuer-Coop) by axewoo, the upstream mod this fork is based on
+- [Obenseuer Modding Framework](https://github.com/NomadsReach/Obenseuer-Modding-Framework) by NomadsReach
+- SpacewarLink and SteamFix ship with the Spacewar set-up
 
 ## License
 

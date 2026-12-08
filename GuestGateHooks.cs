@@ -185,7 +185,13 @@ internal static class GuestGateHooks
         if (!GuestSession.InHostWorld) return Pass(GuestGate.KindDialogue, false);
         try
         {
-            return TalkGuest.Start(__instance);
+            if (TalkGuest.Start(__instance)) return true;
+            if (GuestRules.DialogueFallback)
+            {
+                CoopLog.Log.Info("coop: the host did not answer the talk request, the guest talks locally");
+                return true;
+            }
+            return false;
         }
         catch (Exception e)
         {

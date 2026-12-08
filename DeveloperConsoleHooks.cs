@@ -29,6 +29,7 @@ internal static class DeveloperConsoleHooks
 
     private static bool CommandPrefix()
     {
+        if (GuestRules.AllowConsole) return true;
         bool guest;
         try
         {

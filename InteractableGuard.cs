@@ -91,6 +91,7 @@ internal static class InteractableGuard
             Interactable target = __instance as Interactable;
             if (target == null) return true;
             string name = target.GetType().Name;
+            if (GuestRules.AllowsLocal(name)) return true;
             if (refused.Add(name)) CoopLog.Log.Info("interact guard: refused " + name + " on a guest");
             CoopNotice.Show("guard." + name, NoticeText + Pretty(name), NoticeGap);
             return false;

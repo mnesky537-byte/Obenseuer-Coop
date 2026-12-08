@@ -8,6 +8,7 @@ internal static class GuestSplice
     public static readonly string[] RemoveGuids =
     {
         "PlayerIdentity", "PlayerStats", "Inventory", "PlayerHandItems", "Money", "Crime",
+            "Backpack", "Rucksack", "CoolerBag",
         "NoteController", "HeadSlotController", "FaceSlotController", "WatchSlotController",
         "CharacterSlotController", "DrunkEffect", "MushroomEffect", "OrangeMushroomEffect", "Tutorial"
     };

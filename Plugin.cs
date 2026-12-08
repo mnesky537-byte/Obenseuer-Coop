@@ -45,6 +45,7 @@ public class Plugin : BaseUnityPlugin
         Ballast.Bind(Config);
         Boost.Bind(Config);
         GuestRules.Bind(Config);
+        Hygiene.Bind(Config);
         syncLooks = Config.Bind("Coop", "SendLook", true, "Sends your look to the other players. A look received from another player is always applied to their puppet. The old SyncLooks key is no longer read.");
         mirrorPuppet = Config.Bind("General", "DebugMirrorPuppet", false, "Solo test: spawns a puppet of the local player 2 m in front. Its look follows SyncLooks.");
         clockSnapMinutes = Config.Bind("General", "ClockSnapMinutes", 5f, "Guest clock: a drift from the host clock above this many game minutes snaps at once. Smaller drift is glided.");
@@ -180,6 +181,7 @@ public class Plugin : BaseUnityPlugin
         if (!Session.Register(TimerScale.Channel, TimerScale.Handle)) CoopLog.Log.Error("channel " + TimerScale.Channel + " is owned by another mod, timer scaling is off");
         Events.SceneLoaded += scene =>
         {
+            Hygiene.OnSceneLoaded(scene);
             PowerSync.OnSceneChanged();
             DoorSync.OnSceneChanged();
             Puppet.RemoveAll();

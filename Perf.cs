@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using BepInEx.Configuration;
 using UnityEngine;
@@ -109,6 +110,7 @@ internal static class Perf
             + ", avg " + (avg * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + " ms (" + fps + " fps)"
             + ", max " + (max * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + " ms"
             + ", scale " + (syncScale == null ? "1" : syncScale.Value.ToString("0.##", CultureInfo.InvariantCulture))
+            + ", heap " + (GC.GetTotalMemory(false) >> 20) + " MB, gc " + GC.CollectionCount(0)
             + ", scene " + (GameRefs.AreaId == null ? "none" : GameRefs.AreaId));
         frames = 0;
         sum = 0f;

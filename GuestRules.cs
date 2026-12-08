@@ -11,6 +11,7 @@ internal static class GuestRules
     private static ConfigEntry<bool> allowConsole;
     private static ConfigEntry<bool> dialogueFallback;
     private static ConfigEntry<bool> localCleanup;
+    private static ConfigEntry<bool> allowTheft;
     private static ConfigEntry<string> localInteract;
     private static HashSet<string> localTypes = new HashSet<string>(StringComparer.Ordinal);
 
@@ -20,6 +21,7 @@ internal static class GuestRules
             "Lets a guest use the developer console. Off by default: console commands are not synced and can change the host's world behind their back.");
         dialogueFallback = config.Bind("Guest", "DialogueFallback", true,
             "When the host does not answer a talk request, the guest talks to the NPC locally instead of being refused. The dialogue runs only on the guest, the host does not see it.");
+        allowTheft = config.Bind("Guest", "AllowTheft", true, "Host side: lets a guest take items out of a container the game marks as owned (theft), instead of the host refusing it with 'the owner does not allow it'.");
         localCleanup = config.Bind("Guest", "LocalCleanup", false,
             "Lets a guest pick up collectibles and trash without waiting for the host. The pickup is then not synced: the item stays for the host. Off by default.");
         localInteract = config.Bind("Guest", "LocalInteract", "Toilet,ToiletBucket",
@@ -40,6 +42,11 @@ internal static class GuestRules
     internal static bool LocalCleanup
     {
         get { return localCleanup != null && localCleanup.Value; }
+    }
+
+    internal static bool AllowTheft
+    {
+        get { return allowTheft == null || allowTheft.Value; }
     }
 
     internal static bool AllowsLocal(string typeName)

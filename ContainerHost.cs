@@ -348,7 +348,7 @@ internal static partial class ContainerHost
             Deny(from, m.ReqId, "in use");
             return;
         }
-        if (storage.StorageOwner != null && storage.StorageOwner.ID > 1 && !storage.PermissionToTake)
+        if (!GuestRules.AllowTheft && storage.StorageOwner != null && storage.StorageOwner.ID > 1 && !storage.PermissionToTake)
         {
             Deny(from, m.ReqId, "the owner does not allow it");
             return;
@@ -421,7 +421,7 @@ internal static partial class ContainerHost
     {
         Storage storage = Resolve(key);
         if (storage == null || (storage._Lock != null && storage._Lock.Locked)) return false;
-        if (storage.StorageOwner != null && storage.StorageOwner.ID > 1 && !storage.PermissionToTake) return false;
+        if (!GuestRules.AllowTheft && storage.StorageOwner != null && storage.StorageOwner.ID > 1 && !storage.PermissionToTake) return false;
         CraftingBase panel = storage.GetComponent<CraftingBase>() ?? storage.GetComponentInParent<CraftingBase>();
         return panel == null || CraftingBase.currentCraftingBase != panel;
     }

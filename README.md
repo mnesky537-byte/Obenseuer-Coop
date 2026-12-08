@@ -85,7 +85,7 @@ F8 and F7 can be rebound in the Mods menu under Mod Keybinds. The chat keys are 
 
 ## Settings
 
-These are in `BepInEx\config\obenseuer.coop.cfg`.
+These are in `BepInEx\config\obenseuer.coop.cfg`. Most of them can also be changed in game; see [In-game settings](#in-game-settings).
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -99,6 +99,19 @@ These are in `BepInEx\config\obenseuer.coop.cfg`.
 | `[Debug] Enabled` | true | Writes co-op details to the log. F10 turns it on and off in game. |
 
 The log is in `BepInEx\logs\obenseuer.coop.log`. Please attach it if you report a problem.
+
+## In-game settings
+
+Press Esc in game. A **Co-op config** panel opens in the top-left corner, over the pause menu. Hover a row to see what it does. The panel edits the same keys as `BepInEx\config\obenseuer.coop.cfg` and saves them at once:
+
+- Send look
+- Timer speed (the host sets it for the lobby)
+- Players on map
+- Clock snap and clock smooth (guests)
+- Mirror puppet
+- Debug lines and debug verbose
+
+Everything in the panel applies immediately — no need to rejoin the lobby, reload the world or restart the game. Only the mod keybinds and the startup self-checks need a restart, and they are not in the panel.
 
 ## Known limits
 

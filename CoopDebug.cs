@@ -31,6 +31,16 @@ internal static class CoopDebug
     private static readonly HashSet<string> tags = new HashSet<string>();
     private static ConfigEntry<bool> enabled;
     private static ConfigEntry<bool> verbose;
+
+    internal static ConfigEntry<bool> EnabledEntry
+    {
+        get { return enabled; }
+    }
+
+    internal static ConfigEntry<bool> VerboseEntry
+    {
+        get { return verbose; }
+    }
     private static ConfigEntry<string> systems;
     private static ConfigEntry<KeyCode> toggleKey;
     private static ConfigFile file;

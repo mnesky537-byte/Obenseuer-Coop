@@ -6,6 +6,44 @@
 
 ---
 
+## Инструкция для агентов (обязательна)
+
+Прочитал этот файл — дальше работай только так. Без этих шагов изменения в `main` не попадают.
+
+1. **Собери.** `C:\Users\mnesk\dotnet\dotnet.exe build ObenseuerCoop.csproj -c Release -p:Loader=BepInEx5 -p:GameDir="C:\Program Files (x86)\Steam\steamapps\common\Obenseuer"` — 0 ошибок и 0 предупреждений. Для BepInEx 6 — без `-p:Loader`.
+2. **Проверь в игре, а не только сборкой.** Положи DLL в `BepInEx\plugins\ObenseuerCoop\`, запусти `Obenseuer.exe`, дойди до затронутого места, посмотри `BepInEx\logs\obenseuer.coop.log` на исключения. Для UI — скриншот окна.
+3. **Запиши изменение в этот файл:** дата, что, зачем, как проверено, что применяется в реальном времени и что требует рестарта или перезахода.
+4. **Обнови README.md**, если поменялись установка, клавиши или поведение.
+5. **Запушь** через deploy key: `C:\Users\mnesk\git\cmd\git.exe -C C:\Users\mnesk\obenseuer-coop\repo pull --rebase`, затем `git add`, `git commit`, `git push origin main`. SSH-хост `github-obenseuer` и ключ уже настроены.
+6. Не коммить `bin/`, `obj/`, конфиги машины, сейвы и тестовые скриншоты. Не пушь без теста. Поднимай `Plugin.Version`, если меняется совместимость лобби.
+
+---
+
+## Обновление 09.12.2026 — меню конфига по Esc
+
+**Что сделано.** В игре по Esc, когда открыто меню паузы, слева сверху появляется панель `CO-OP CONFIG`. В ней восемь настроек: Send look, Timer speed, Players on map, Clock snap, Clock smooth, Mirror puppet, Debug lines, Debug verbose. Наведение на строку показывает пояснение. Изменения сразу пишутся в `BepInEx\config\obenseuer.coop.cfg`.
+
+**Меняется ли в реальном времени.** Да, всё, что есть в панели, применяется на месте — без перезахода в лобби, мир или игру.
+
+| Строка | Ключ | Где читается | Реальное время |
+|---|---|---|---|
+| Send look | `Coop/SendLook` | `AppearanceSync.Tick`, `Plugin.Mirror` | да, панель сразу выставляет `AppearanceSync.Enabled` |
+| Timer speed | `Co-op/TimerSpeed` | `TimerScale.Tick` у хоста | да у хоста; гостю значение приходит от хоста |
+| Players on map | `Map/ShowOtherPlayers` | `CoopMap.Tick` | да |
+| Clock snap | `General/ClockSnapMinutes` | `WorldSync.Tick` | да, панель обновляет `WorldSync.SnapMinutes` |
+| Clock smooth | `General/ClockSmoothSeconds` | `WorldSync.Tick` | да, панель обновляет `WorldSync.SmoothSeconds` |
+| Mirror puppet | `General/DebugMirrorPuppet` | `Plugin.Update` | да |
+| Debug lines | `Debug/Enabled` | `CoopDebug` на каждой записи | да (F10 тоже) |
+| Debug verbose | `Debug/Verbose` | `CoopDebug` на каждой записи | да |
+
+Вне панели остаются только клавиши мода (F7/F8, регистрируются при старте) и self-check-флаги `Debug/*SelfCheck` — им нужен рестарт. Перезаход в лобби не нужен ни одной настройке панели.
+
+**Проверено.** Сборка BepInEx 5 — 0 ошибок. Панель отрисована в игре поверх меню паузы (скриншот окна), переключение строки пишет `coop: config Mirror puppet = off` в лог и значение в cfg. Тултипы собраны тем же путём, что и панель; отдельный скриншот наведения не снят.
+
+**Файлы.** `CoopConfigPanel.cs` (новый), `CoopUi.cs` (вызов в паузе), `Plugin.cs` (записи конфига вынесены в `internal static`), `CoopMap.cs`, `CoopDebug.cs`, `TimerScale.cs` (доступ к записям), `CoopPlayersPanel.cs` (`DrawBox` и `Fill` стали `internal`).
+
+---
+
 ## 0. Кратко
 
 | | До | После |

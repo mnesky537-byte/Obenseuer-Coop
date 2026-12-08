@@ -26,10 +26,10 @@ public class Plugin : BaseUnityPlugin
     private const ulong MirrorId = 0;
     private static readonly List<ulong> shown = new List<ulong>();
 
-    private ConfigEntry<bool> syncLooks;
-    private ConfigEntry<bool> mirrorPuppet;
-    private ConfigEntry<float> clockSnapMinutes;
-    private ConfigEntry<float> clockSmoothSeconds;
+    internal static ConfigEntry<bool> SendLookEntry;
+    internal static ConfigEntry<bool> MirrorPuppetEntry;
+    internal static ConfigEntry<float> ClockSnapEntry;
+    internal static ConfigEntry<float> ClockSmoothEntry;
     private ModKeybind hostKey;
     private ModKeybind leaveKey;
     private Vector3 lastPos;
@@ -41,15 +41,15 @@ public class Plugin : BaseUnityPlugin
     private void Awake()
     {
         Instance = this;
-        syncLooks = Config.Bind("Coop", "SendLook", true, "Sends your look to the other players. A look received from another player is always applied to their puppet. The old SyncLooks key is no longer read.");
-        mirrorPuppet = Config.Bind("General", "DebugMirrorPuppet", false, "Solo test: spawns a puppet of the local player 2 m in front. Its look follows SyncLooks.");
-        clockSnapMinutes = Config.Bind("General", "ClockSnapMinutes", 5f, "Guest clock: a drift from the host clock above this many game minutes snaps at once. Smaller drift is glided.");
-        clockSmoothSeconds = Config.Bind("General", "ClockSmoothSeconds", 2f, "Guest clock: time constant, in real seconds, for gliding toward the host clock.");
+        SendLookEntry = Config.Bind("Coop", "SendLook", true, "Sends your look to the other players. A look received from another player is always applied to their puppet. The old SyncLooks key is no longer read.");
+        MirrorPuppetEntry = Config.Bind("General", "DebugMirrorPuppet", false, "Solo test: spawns a puppet of the local player 2 m in front. Its look follows SyncLooks.");
+        ClockSnapEntry = Config.Bind("General", "ClockSnapMinutes", 5f, "Guest clock: a drift from the host clock above this many game minutes snaps at once. Smaller drift is glided.");
+        ClockSmoothEntry = Config.Bind("General", "ClockSmoothSeconds", 2f, "Guest clock: time constant, in real seconds, for gliding toward the host clock.");
         hostKey = Keybinds.Register(PluginGuid, "host", "Host co-op lobby", KeyCode.F8);
         leaveKey = Keybinds.Register(PluginGuid, "leave", "Leave co-op lobby", KeyCode.F7);
-        AppearanceSync.Enabled = syncLooks.Value;
-        WorldSync.SnapMinutes = clockSnapMinutes.Value;
-        WorldSync.SmoothSeconds = clockSmoothSeconds.Value;
+        AppearanceSync.Enabled = SendLookEntry.Value;
+        WorldSync.SnapMinutes = ClockSnapEntry.Value;
+        WorldSync.SmoothSeconds = ClockSmoothEntry.Value;
         WorldHooks.Install();
         CoopLog.Log.Info("steam profiler: " + SteamProfiler.Install());
         NewGameAdopt.Install();
@@ -298,7 +298,7 @@ public class Plugin : BaseUnityPlugin
             Lap("LookPin.Tick");
             AppearanceSync.Tick();
             Lap("AppearanceSync.Tick");
-            if (mirrorPuppet.Value) Mirror();
+            if (MirrorPuppetEntry.Value) Mirror();
             Lap("Mirror");
             DrivePuppets();
             Lap("DrivePuppets");
@@ -709,7 +709,7 @@ public class Plugin : BaseUnityPlugin
         Vector3 pos = body.position + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * MirrorDistance;
         Puppet.Target(MirrorId, "Mirror", pos, yaw + 180f);
         Puppet.SetVisible(MirrorId, true);
-        if (!syncLooks.Value || now < nextMirrorLook) return;
+        if (!SendLookEntry.Value || now < nextMirrorLook) return;
         nextMirrorLook = now + MirrorLookInterval;
         string look = AppearanceSync.Local();
         if (look != null) Puppet.SetLook(MirrorId, look);

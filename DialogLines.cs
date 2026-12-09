@@ -16,7 +16,7 @@ internal static class DialogLines
 
     private const float NpcHead = 2.0f;
     private const float PlayerHead = 1.75f;
-    private const float TextGap = 0.12f;
+    private const float HeadGap = 0.32f;
     private const float LineFontSize = 0.55f;
     private const float LineWidth = 4.2f;
     private const float HoldSeconds = 25f;
@@ -38,7 +38,7 @@ internal static class DialogLines
         public GameObject Go;
         public TextMeshPro Text;
         public Transform Target;
-        public Renderer[] Renderers;
+        public Transform HeadBone;
         public Vector3 Position;
         public float Head;
         public float At;
@@ -260,7 +260,8 @@ internal static class DialogLines
         if (lines.TryGetValue(key, out line))
         {
             line.Target = target;
-            line.Renderers = Collect(target, headSource);
+            line.HeadBone = HeadBone(target);
+            if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
             line.Position = pos;
             line.Head = head;
             line.At = Time.unscaledTime;
@@ -290,52 +291,49 @@ internal static class DialogLines
         line.Go = go;
         line.Text = tmp;
         line.Target = target;
-        line.Renderers = Collect(target, headSource);
+        line.HeadBone = HeadBone(target);
+        if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
         line.Position = pos;
         line.Head = head;
         line.At = Time.unscaledTime;
         lines[key] = line;
     }
 
-    private static Renderer[] Collect(Transform first, Transform second)
-    {
-        List<Renderer> list = new List<Renderer>();
-        Add(list, first);
-        if (second != null && second != first) Add(list, second);
-        return list.Count > 0 ? list.ToArray() : null;
-    }
-
-    private static void Add(List<Renderer> list, Transform root)
-    {
-        if (root == null) return;
-        Renderer[] found = root.GetComponentsInChildren<Renderer>(true);
-        for (int i = 0; i < found.Length; i++)
-        {
-            if (!list.Contains(found[i])) list.Add(found[i]);
-        }
-    }
-
     private static Vector3 Anchor(Line line)
     {
-        if (line.Renderers != null)
-        {
-            float top = float.MinValue;
-            for (int i = 0; i < line.Renderers.Length; i++)
-            {
-                Renderer renderer = line.Renderers[i];
-                if (renderer == null || !renderer.enabled) continue;
-                if (!(renderer is MeshRenderer) && !(renderer is SkinnedMeshRenderer)) continue;
-                Bounds bounds = renderer.bounds;
-                if (bounds.max.y > top) top = bounds.max.y;
-            }
-            if (top > float.MinValue)
-            {
-                Vector3 p = line.Target != null ? line.Target.position : line.Position;
-                return new Vector3(p.x, top + TextGap, p.z);
-            }
-        }
+        if (line.HeadBone != null) return line.HeadBone.position + Vector3.up * HeadGap;
         if (line.Target != null) return line.Target.position + Vector3.up * line.Head;
         return line.Position + Vector3.up * line.Head;
+    }
+
+    private static Transform HeadBone(Transform target)
+    {
+        if (target == null) return null;
+        try
+        {
+            Animator animator = target.GetComponentInChildren<Animator>();
+            if (animator != null && animator.isHuman)
+            {
+                Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
+                if (head != null) return head;
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return FindHead(target, 0);
+    }
+
+    private static Transform FindHead(Transform root, int depth)
+    {
+        if (root == null || depth > 8) return null;
+        if (string.Equals(root.name, "Head", StringComparison.OrdinalIgnoreCase)) return root;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform found = FindHead(root.GetChild(i), depth + 1);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private static void ClearLocal(string key)

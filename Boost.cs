@@ -13,11 +13,13 @@ internal static class Boost
     private static ConfigEntry<bool> highPriority;
     private static ConfigEntry<bool> astarThreads;
     private static ConfigEntry<bool> runInBackground;
+    private static ConfigEntry<float> maxDelta;
 
     internal static void Bind(ConfigFile config)
     {
         highPriority = config.Bind("Performance", "HighPriority", true,
             "Raises the process priority to High on start, so the scheduler prefers the game over background apps.");
+        maxDelta = config.Bind("Performance", "MaxDeltaTime", 0.1f, "Caps the frame time Unity feeds to physics and animation. After a hitch the engine otherwise runs a burst of catch up steps, which turns one slow frame into a long freeze. 0 leaves the game alone.");
         runInBackground = config.Bind("Performance", "RunInBackground", true, "Keeps the game running when the window loses focus. Unity pauses it otherwise, which stalls world loads and drops a guest out of the session.");
         astarThreads = config.Bind("Performance", "AstarMultithreading", false,
             "Experimental: turns on the multithreaded pathfinding of the A* Pathfinding Project the game ships, if it is off. Path requests then run on worker threads instead of the main one.");
@@ -26,6 +28,11 @@ internal static class Boost
     internal static void Install()
     {
         if (highPriority != null && highPriority.Value) Priority();
+        if (maxDelta != null && maxDelta.Value > 0f)
+        {
+            Time.maximumDeltaTime = maxDelta.Value;
+            CoopLog.Log.Info("boost: frame time is capped at " + maxDelta.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " s");
+        }
         if (runInBackground != null && runInBackground.Value)
         {
             Application.runInBackground = true;

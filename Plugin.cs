@@ -73,6 +73,7 @@ public class Plugin : BaseUnityPlugin
         if (!DeveloperConsoleHooks.Install()) CoopLog.Log.Error("the developer console guard did not install, a guest can still run console commands");
         if (!MenuLoadHooks.Install()) CoopLog.Log.Error("the menu load guard did not install, a guest can still load a save from the menu");
         DialogueProbe.Install();
+        if (!DialogLines.Install()) CoopLog.Log.Error("the dialogue line hooks did not install, overhead dialogue is off");
         GuestWorld.Init();
         HostTravel.Install();
         FreeRoam.Install();
@@ -166,6 +167,7 @@ public class Plugin : BaseUnityPlugin
         if (!Session.Register(CombatSync.Channel, CombatSync.Handle)) CoopLog.Log.Error("channel " + CombatSync.Channel + " is owned by another mod, hit sync is off");
         if (!Session.Register(CoopUi.Channel, CoopUi.Handle)) CoopLog.Log.Error("channel " + CoopUi.Channel + " is owned by another mod, the mod check is off");
         if (!Session.Register(CoopChat.Channel, CoopChat.Handle)) CoopLog.Log.Error("channel " + CoopChat.Channel + " is owned by another mod, the text chat is off");
+        if (!Session.Register(DialogLines.Channel, DialogLines.Handle)) CoopLog.Log.Error("channel " + DialogLines.Channel + " is owned by another mod, overhead dialogue is off");
         if (!Session.Register(PowerSync.Channel, PowerSync.Handle)) CoopLog.Log.Error("channel power is owned by another mod, live power sync is off");
         if (!Session.Register(DynamiteSync.Channel, DynamiteSync.Handle)) CoopLog.Log.Error("channel " + DynamiteSync.Channel + " is owned by another mod, dynamite sync is off");
         if (!Session.Register(LiquidSync.Channel, LiquidSync.Handle)) CoopLog.Log.Error("channel " + LiquidSync.Channel + " is owned by another mod, liquid sync is off");
@@ -203,6 +205,7 @@ public class Plugin : BaseUnityPlugin
             TalkGuest.OnSceneChanged();
             PrisonLocal.OnSceneChanged();
             ItemHost.ForgetDrops();
+            DialogLines.OnSceneChanged();
         };
         PlayerLook.Changed += AppearanceSync.OnChanged;
         CoopLog.Log.Info("Obenseuer Co-op " + Version + " started on " + Core.GameBuild);
@@ -296,6 +299,8 @@ public class Plugin : BaseUnityPlugin
             Lap("AnimalSync.Tick");
             LookPin.Tick();
             Lap("LookPin.Tick");
+            DialogLines.Tick();
+            Lap("DialogLines.Tick");
             AppearanceSync.Tick();
             Lap("AppearanceSync.Tick");
             if (MirrorPuppetEntry.Value) Mirror();

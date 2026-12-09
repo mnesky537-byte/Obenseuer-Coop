@@ -39,11 +39,11 @@ Everyone in a lobby needs the same build of this mod. A lobby refuses a player o
 
 1. Install BepInEx and the Obenseuer Modding Framework for your loader.
 2. Make a folder `BepInEx\plugins\ObenseuerCoop\` in the game folder.
-3. Copy the DLL for your loader into it, along with the `web` folder:
+3. Copy the DLL for your loader into it, along with the `web` and `fonts` folders:
    - BepInEx 6: `ObenseuerCoop.dll`
    - BepInEx 5: `ObenseuerCoop.BepInEx5.dll`
 
-   Both come out of `bin\` and `bin\be5\` when you build from source, and the `web` folder is copied next to them automatically.
+   Both come out of `bin\` and `bin\be5\` when you build from source, and the `web` and `fonts` folders are copied next to them automatically.
 4. Copy `SpacewarLink.dll`, `SteamFix64.dll` and `SteamFix.ini` into `BepInEx\plugins\SpacewarLink\`. On the first launch the plugin creates `BepInEx\config\obenseuer.coop.spacewar.cfg` and writes `steam_appid.txt` (`480`) next to `Obenseuer.exe`.
 5. In that config set `ShowStatus = false`.
 6. Start Steam, then run `Obenseuer.exe` from the game folder.
@@ -112,6 +112,12 @@ Press Esc in game. A **Co-op config** panel opens in the top-left corner, over t
 - Debug lines and debug verbose
 
 Everything in the panel applies immediately — no need to rejoin the lobby, reload the world or restart the game. Only the mod keybinds and the startup self-checks need a restart, and they are not in the panel.
+
+## Dialogue above heads
+
+When a player talks to an NPC, the dialogue line appears above the speaker: the NPC's line above the NPC, the player's chosen reply above the player. Skipping a line removes it above the head too. The text follows the character's model bounds, so sitting and standing NPCs both get the line just above the head. Everyone in the same area sees it: the host and the guests broadcast their dialogues to each other.
+
+The font is Erika Ormig. Put `Erika Ormig.ttf` into `BepInEx\plugins\ObenseuerCoop\fonts\` (the build copies the `fonts` folder next to the DLL). Without the file the mod falls back to the font the game uses in its dialogue window.
 
 ## Known limits
 

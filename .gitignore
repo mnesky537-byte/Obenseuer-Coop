@@ -2,3 +2,5 @@ bin/
 obj/
 GameDir.user.props
 web/lobby/fonts/*.ttf
+fonts/*.ttf
+fonts/*.otf

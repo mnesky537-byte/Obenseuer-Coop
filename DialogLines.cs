@@ -16,8 +16,8 @@ internal static class DialogLines
 
     private const float NpcHead = 2.0f;
     private const float PlayerHead = 1.75f;
-    private const float HeadGap = 0.32f;
-    private const float TextGap = 0.12f;
+    private const float HeadGap = 0.12f;
+    private const float TextGap = 0.08f;
     private const float LineFontSize = 0.55f;
     private const float LineWidth = 4.2f;
     private const float HoldSeconds = 25f;
@@ -221,7 +221,12 @@ internal static class DialogLines
                         continue;
                     }
                     line.Go.transform.position = Anchor(line);
-                    if (cam != null) line.Go.transform.rotation = cam.transform.rotation;
+                    if (cam != null)
+                    {
+                        line.Go.transform.rotation = cam.transform.rotation;
+                        float distance = Vector3.Distance(cam.transform.position, line.Go.transform.position);
+                        line.Go.transform.localScale = Vector3.one * Mathf.Clamp(distance / 2.5f, 0.5f, 2f);
+                    }
                     float age = now - line.At;
                     float alpha = age > HoldSeconds ? Mathf.Clamp01(1f - (age - HoldSeconds) / FadeSeconds) : 1f;
                     if (line.Text != null) line.Text.alpha = alpha;
@@ -318,20 +323,29 @@ internal static class DialogLines
         Vector3 p = line.Target != null ? line.Target.position : line.Position;
         if (line.HeadBone != null)
         {
-            float dy = line.HeadBone.position.y - p.y;
-            if (dy >= 0.7f && dy <= 2.2f) return line.HeadBone.position + Vector3.up * HeadGap;
+            Vector3 head = line.HeadBone.position;
+            float dy = head.y - p.y;
+            if (dy >= 0.7f && dy <= 2.2f) return head + Vector3.up * HeadGap;
         }
         if (line.Skins != null)
         {
             float top = float.MinValue;
+            Vector3 center = Vector3.zero;
+            int count = 0;
             for (int i = 0; i < line.Skins.Length; i++)
             {
                 SkinnedMeshRenderer skin = line.Skins[i];
                 if (skin == null || !skin.enabled || !skin.gameObject.activeInHierarchy) continue;
-                float y = skin.bounds.max.y;
-                if (y > top) top = y;
+                Bounds bounds = skin.bounds;
+                if (bounds.max.y > top) top = bounds.max.y;
+                center += bounds.center;
+                count++;
             }
-            if (top > float.MinValue && top - p.y >= 0.3f && top - p.y <= 2.2f) return new Vector3(p.x, top + TextGap, p.z);
+            if (count > 0 && top - p.y >= 0.3f && top - p.y <= 2.2f)
+            {
+                center /= count;
+                return new Vector3(center.x, top + TextGap, center.z);
+            }
         }
         if (line.Target != null) return p + Vector3.up * line.Head;
         return line.Position + Vector3.up * line.Head;

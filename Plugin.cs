@@ -98,6 +98,7 @@ public class Plugin : BaseUnityPlugin
         CombatSync.Install();
         TrashSync.Install();
         FarmSync.Install();
+        NoteSync.Install();
         Harvest.Install();
         AnimalSync.Install();
         ContainerHost.Init();
@@ -180,6 +181,7 @@ public class Plugin : BaseUnityPlugin
         if (!Session.Register(DynamiteSync.Channel, DynamiteSync.Handle)) CoopLog.Log.Error("channel " + DynamiteSync.Channel + " is owned by another mod, dynamite sync is off");
         if (!Session.Register(LiquidSync.Channel, LiquidSync.Handle)) CoopLog.Log.Error("channel " + LiquidSync.Channel + " is owned by another mod, liquid sync is off");
         if (!Session.Register(DoorSync.Channel, DoorSync.Handle)) CoopLog.Log.Error("channel " + DoorSync.Channel + " is owned by another mod, door and light sync is off");
+        if (!Session.Register(NoteSync.Channel, NoteSync.Handle)) CoopLog.Log.Error("channel " + NoteSync.Channel + " is owned by another mod, note sync is off");
         if (!Session.Register(FarmSync.Channel, FarmSync.Handle)) CoopLog.Log.Error("channel " + FarmSync.Channel + " is owned by another mod, planting sync is off");
         if (!Session.Register(TrashSync.Channel, TrashSync.Handle)) CoopLog.Log.Error("channel " + TrashSync.Channel + " is owned by another mod, trash sync is off");
         if (!Session.Register(InteractableSync.Channel, InteractableSync.Handle)) CoopLog.Log.Error("channel " + InteractableSync.Channel + " is owned by another mod, interactable sync is off");

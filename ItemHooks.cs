@@ -6,7 +6,7 @@ using UnityEngine;
 
 internal static class ItemHooks
 {
-    private static readonly string[] Refused = { "CollectibleNote", "CollectiblePackage", "CollectibleTaskItem", "CollectibleStartPackage", "CollectibleRecipe", "CollectibleRecipeBook", "CollectibleRecipes", "FurnitureCollectable", "WastelandGlow" };
+    private static readonly string[] Refused = { "CollectiblePackage", "CollectibleTaskItem", "CollectibleStartPackage", "CollectibleRecipe", "CollectibleRecipeBook", "CollectibleRecipes", "FurnitureCollectable", "WastelandGlow" };
     private static readonly List<string> missing = new List<string>();
     private static bool installed;
     public static bool Ready { get; private set; }

@@ -42,6 +42,7 @@ internal static class DialogLines
         public string Key;
         public Transform Target;
         public Transform HeadBone;
+        public Transform LookAt;
         public SkinnedMeshRenderer[] Skins;
         public Vector3 Position;
         public float Head;
@@ -95,7 +96,7 @@ internal static class DialogLines
             if (player)
             {
                 Transform target = GameRefs.LocalPlayer;
-                ShowLocal(key, target, Vector3.zero, PlayerHead, text, null);
+                ShowLocal(key, target, Vector3.zero, PlayerHead, text, null, null);
                 Broadcast("L|p|" + Area() + "|" + Session.Me + "|" + key + "|" + text);
                 CoopLog.Log.Info("dlg: player line " + text);
             }
@@ -105,7 +106,7 @@ internal static class DialogLines
                 if (target == null && talk != null) target = talk.transform;
                 Transform look = talk != null ? talk.transform : target;
                 Vector3 pos = target != null ? target.position : Vector3.zero;
-                ShowLocal(key, target, pos, NpcHead, text, look);
+                ShowLocal(key, target, pos, NpcHead, text, look, talk != null ? talk.lookAtTarget : null);
                 Broadcast("L|n|" + Area() + "|" + key + "|" + Pos(pos) + "|" + text);
                 CoopLog.Log.Info("dlg: npc line " + text);
             }
@@ -148,7 +149,7 @@ internal static class DialogLines
             if (key == null) return;
             localKey = key;
             Transform target = GameRefs.LocalPlayer;
-            ShowLocal(key, target, Vector3.zero, PlayerHead, text, null);
+            ShowLocal(key, target, Vector3.zero, PlayerHead, text, null, null);
             Broadcast("L|p|" + Area() + "|" + Session.Me + "|" + key + "|" + text);
             CoopLog.Log.Info("dlg: reply " + text);
         }
@@ -186,14 +187,14 @@ internal static class DialogLines
             {
                 Vector3 pos = ParsePos(f[4]);
                 InteractableTalk talk = FindTalk(key);
-                ShowLocal(key, talk != null ? talk.transform : null, pos, NpcHead, text, talk != null ? talk.transform : null);
+                ShowLocal(key, talk != null ? talk.transform : null, pos, NpcHead, text, talk != null ? talk.transform : null, talk != null ? talk.lookAtTarget : null);
             }
             else if (f[1] == "p")
             {
                 ulong peer;
                 if (!ulong.TryParse(f[3], NumberStyles.None, Inv, out peer)) return;
                 Vector3 pos;
-                if (PeerPos(peer, out pos)) ShowLocal(key, null, pos, PlayerHead, text, null);
+                if (PeerPos(peer, out pos)) ShowLocal(key, null, pos, PlayerHead, text, null, null);
             }
         }
         catch (Exception e)
@@ -289,7 +290,7 @@ internal static class DialogLines
         }
     }
 
-    private static void ShowLocal(string key, Transform target, Vector3 pos, float head, string text, Transform headSource)
+    private static void ShowLocal(string key, Transform target, Vector3 pos, float head, string text, Transform headSource, Transform lookAt)
     {
         Line line;
         if (lines.TryGetValue(key, out line))
@@ -299,6 +300,7 @@ internal static class DialogLines
             if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
             line.Skins = Skins(headSource);
             if (line.Skins == null) line.Skins = Skins(target);
+            line.LookAt = lookAt;
             line.Key = key;
             line.Position = pos;
             line.Head = head;
@@ -345,6 +347,7 @@ internal static class DialogLines
         if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
         line.Skins = Skins(headSource);
         if (line.Skins == null) line.Skins = Skins(target);
+        line.LookAt = lookAt;
         line.Key = key;
         line.Position = pos;
         line.Head = head;
@@ -364,6 +367,7 @@ internal static class DialogLines
 
     private static Vector3 Anchor(Line line)
     {
+        if (line.LookAt != null) return line.LookAt.position;
         Vector3 p = line.Target != null ? line.Target.position : line.Position;
         if (line.HeadBone != null)
         {

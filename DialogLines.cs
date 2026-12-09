@@ -39,6 +39,7 @@ internal static class DialogLines
     {
         public GameObject Go;
         public TextMeshProUGUI Text;
+        public string Key;
         public Transform Target;
         public Transform HeadBone;
         public SkinnedMeshRenderer[] Skins;
@@ -217,28 +218,39 @@ internal static class DialogLines
                         stale.Add(pair.Key);
                         continue;
                     }
-                    Vector3 world = Anchor(line);
-                    if (cam == null)
+                    Vector3 screen;
+                    float factor;
+                    bool centered = line.Key != null && line.Key == localKey && Active();
+                    if (centered)
                     {
-                        line.Text.enabled = false;
-                        stale.Add(pair.Key);
-                        continue;
+                        screen = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0f);
+                        factor = 1f;
                     }
-                    float distance = Vector3.Distance(cam.transform.position, world);
-                    if (distance > MaxDistance)
+                    else
                     {
-                        line.Text.enabled = false;
-                        stale.Add(pair.Key);
-                        continue;
-                    }
-                    Vector3 screen = cam.WorldToScreenPoint(world);
-                    if (screen.z <= 0f)
-                    {
-                        line.Text.enabled = false;
-                        continue;
+                        Vector3 world = Anchor(line);
+                        if (cam == null)
+                        {
+                            line.Text.enabled = false;
+                            stale.Add(pair.Key);
+                            continue;
+                        }
+                        float distance = Vector3.Distance(cam.transform.position, world);
+                        if (distance > MaxDistance)
+                        {
+                            line.Text.enabled = false;
+                            stale.Add(pair.Key);
+                            continue;
+                        }
+                        screen = cam.WorldToScreenPoint(world);
+                        if (screen.z <= 0f)
+                        {
+                            line.Text.enabled = false;
+                            continue;
+                        }
+                        factor = distance <= NearDistance ? 1f : Mathf.Clamp(NearDistance / distance, MinScale, 1f);
                     }
                     float scale = Screen.height / 1080f;
-                    float factor = distance <= NearDistance ? 1f : Mathf.Clamp(NearDistance / distance, MinScale, 1f);
                     line.Text.rectTransform.localScale = Vector3.one * factor;
                     float halfWidth = line.Text.rectTransform.sizeDelta.x * 0.5f * factor;
                     float halfHeight = line.Text.rectTransform.sizeDelta.y * 0.5f * factor;
@@ -287,6 +299,7 @@ internal static class DialogLines
             if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
             line.Skins = Skins(headSource);
             if (line.Skins == null) line.Skins = Skins(target);
+            line.Key = key;
             line.Position = pos;
             line.Head = head;
             line.At = Time.unscaledTime;
@@ -332,6 +345,7 @@ internal static class DialogLines
         if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
         line.Skins = Skins(headSource);
         if (line.Skins == null) line.Skins = Skins(target);
+        line.Key = key;
         line.Position = pos;
         line.Head = head;
         line.At = Time.unscaledTime;

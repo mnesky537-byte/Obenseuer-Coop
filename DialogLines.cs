@@ -106,9 +106,6 @@ internal static class DialogLines
                 ShowLocal(key, target, pos, NpcHead, text, look);
                 Broadcast("L|n|" + Area() + "|" + key + "|" + Pos(pos) + "|" + text);
                 CoopLog.Log.Info("dlg: npc line " + text);
-                CoopLog.Log.Info("dlg: npc target " + (target != null ? target.name : "null")
-                    + ", talk " + (talk != null ? talk.name : "null")
-                    + ", pos " + pos.ToString("0.##"));
             }
         }
         catch (Exception e)
@@ -221,12 +218,7 @@ internal static class DialogLines
                         continue;
                     }
                     line.Go.transform.position = Anchor(line);
-                    if (cam != null)
-                    {
-                        line.Go.transform.rotation = cam.transform.rotation;
-                        float distance = Vector3.Distance(cam.transform.position, line.Go.transform.position);
-                        line.Go.transform.localScale = Vector3.one * Mathf.Clamp(distance / 2.5f, 0.5f, 2f);
-                    }
+                    if (cam != null) line.Go.transform.rotation = cam.transform.rotation;
                     float age = now - line.At;
                     float alpha = age > HoldSeconds ? Mathf.Clamp01(1f - (age - HoldSeconds) / FadeSeconds) : 1f;
                     if (line.Text != null) line.Text.alpha = alpha;
@@ -296,11 +288,11 @@ internal static class DialogLines
         {
             Material outline = new Material(asset.material);
             outline.EnableKeyword("OUTLINE_ON");
-            outline.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.35f);
+            outline.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.25f);
             outline.SetColor(ShaderUtilities.ID_OutlineColor, Color.black);
             tmp.fontMaterial = outline;
         }
-        tmp.outlineWidth = 0.35f;
+        tmp.outlineWidth = 0.25f;
         tmp.outlineColor = Color.black;
         tmp.text = text;
         if (tmp.renderer != null) tmp.renderer.sortingOrder = 100;

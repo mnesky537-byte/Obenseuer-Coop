@@ -16,6 +16,8 @@ internal static class Perf
     private static ConfigEntry<string> otherModel;
 
     private static float nextLog;
+    private static float nextBackground;
+    private static bool backgroundLogged;
     private static float lastAt;
     private static int frames;
     private static float sum;
@@ -88,6 +90,21 @@ internal static class Perf
         if (every <= 0f) return;
 
         float now = Time.realtimeSinceStartup;
+        // The game turns runInBackground back off when it applies its own display settings,
+        // so it is re-asserted here instead of once at startup.
+        if (now >= nextBackground)
+        {
+            nextBackground = now + 5f;
+            if (!Application.runInBackground)
+            {
+                Application.runInBackground = true;
+                if (!backgroundLogged)
+                {
+                    backgroundLogged = true;
+                    CoopLog.Log.Info("boost: the game had switched background running off, it is on again");
+                }
+            }
+        }
         float dt = lastAt <= 0f ? 0f : now - lastAt;
         lastAt = now;
         if (dt > 0f)

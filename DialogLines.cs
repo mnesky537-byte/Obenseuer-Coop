@@ -219,47 +219,19 @@ internal static class DialogLines
                         stale.Add(pair.Key);
                         continue;
                     }
-                    Vector3 screen;
-                    float factor;
                     bool centered = line.Key != null && line.Key == localKey && Active();
-                    if (centered)
+                    if (!centered && cam != null && Vector3.Distance(cam.transform.position, Anchor(line)) > MaxDistance)
                     {
-                        screen = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0f);
-                        factor = 1f;
+                        line.Text.enabled = false;
+                        stale.Add(pair.Key);
+                        continue;
                     }
-                    else
+                    if (!Place(line, cam))
                     {
-                        Vector3 world = Anchor(line);
-                        if (cam == null)
-                        {
-                            line.Text.enabled = false;
-                            stale.Add(pair.Key);
-                            continue;
-                        }
-                        float distance = Vector3.Distance(cam.transform.position, world);
-                        if (distance > MaxDistance)
-                        {
-                            line.Text.enabled = false;
-                            stale.Add(pair.Key);
-                            continue;
-                        }
-                        screen = cam.WorldToScreenPoint(world);
-                        if (screen.z <= 0f)
-                        {
-                            line.Text.enabled = false;
-                            continue;
-                        }
-                        factor = distance <= NearDistance ? 1f : Mathf.Clamp(NearDistance / distance, MinScale, 1f);
+                        line.Text.enabled = false;
+                        continue;
                     }
-                    float scale = Screen.height / 1080f;
-                    line.Text.rectTransform.localScale = Vector3.one * factor;
-                    float halfWidth = line.Text.rectTransform.sizeDelta.x * 0.5f * factor;
-                    float halfHeight = line.Text.rectTransform.sizeDelta.y * 0.5f * factor;
-                    screen.y += halfHeight + ScreenGap * scale;
-                    screen.x = Mathf.Clamp(screen.x, halfWidth + 8f, Screen.width - halfWidth - 8f);
-                    screen.y = Mathf.Clamp(screen.y, halfHeight + 8f, Screen.height - halfHeight - 8f);
                     line.Text.enabled = true;
-                    line.Text.rectTransform.position = screen;
                 }
                 for (int i = 0; i < stale.Count; i++) ClearLocal(stale[i]);
             }
@@ -274,6 +246,38 @@ internal static class DialogLines
         {
             CoopLog.Once("DialogLines.Tick", e);
         }
+    }
+
+    private static bool Place(Line line, Camera cam)
+    {
+        if (line == null || line.Text == null) return false;
+        Vector3 screen;
+        float factor;
+        bool centered = line.Key != null && line.Key == localKey && Active();
+        if (centered)
+        {
+            screen = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0f);
+            factor = 1f;
+        }
+        else
+        {
+            if (cam == null) return false;
+            Vector3 world = Anchor(line);
+            float distance = Vector3.Distance(cam.transform.position, world);
+            if (distance > MaxDistance) return false;
+            screen = cam.WorldToScreenPoint(world);
+            if (screen.z <= 0f) return false;
+            factor = distance <= NearDistance ? 1f : Mathf.Clamp(NearDistance / distance, MinScale, 1f);
+        }
+        float scale = Screen.height / 1080f;
+        line.Text.rectTransform.localScale = Vector3.one * factor;
+        float halfWidth = line.Text.rectTransform.sizeDelta.x * 0.5f * factor;
+        float halfHeight = line.Text.rectTransform.sizeDelta.y * 0.5f * factor;
+        screen.y += halfHeight + ScreenGap * scale;
+        screen.x = Mathf.Clamp(screen.x, halfWidth + 8f, Screen.width - halfWidth - 8f);
+        screen.y = Mathf.Clamp(screen.y, halfHeight + 8f, Screen.height - halfHeight - 8f);
+        line.Text.rectTransform.position = screen;
+        return true;
     }
 
     public static void OnSceneChanged()
@@ -353,6 +357,7 @@ internal static class DialogLines
         line.Head = head;
         line.At = Time.unscaledTime;
         lines[key] = line;
+        if (!Place(line, Camera.main)) tmp.enabled = false;
     }
 
     private static void EnsureCanvas()

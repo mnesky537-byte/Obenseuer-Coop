@@ -16,7 +16,7 @@ internal static class DialogLines
 
     private const float NpcHead = 1.7f;
     private const float PlayerHead = 1.6f;
-    private const float ScreenGap = 28f;
+    private const float ScreenGap = 45f;
     private const float LineFontSize = 24f;
     private const float LineWidth = 560f;
     private const float MaxDistance = 10f;
@@ -26,7 +26,7 @@ internal static class DialogLines
     private const int MaxLines = 8;
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-    private static readonly Color TextColor = new Color(0.92f, 0.92f, 0.92f, 1f);
+    private static readonly Color TextColor = Color.white;
     private static readonly Dictionary<string, Line> lines = new Dictionary<string, Line>();
     private static readonly List<string> stale = new List<string>();
     private static TMP_FontAsset font;
@@ -240,9 +240,9 @@ internal static class DialogLines
                     float scale = Screen.height / 1080f;
                     float factor = distance <= NearDistance ? 1f : Mathf.Clamp(NearDistance / distance, MinScale, 1f);
                     line.Text.rectTransform.localScale = Vector3.one * factor;
-                    screen.y += ScreenGap * scale;
                     float halfWidth = line.Text.rectTransform.sizeDelta.x * 0.5f * factor;
                     float halfHeight = line.Text.rectTransform.sizeDelta.y * 0.5f * factor;
+                    screen.y += halfHeight + ScreenGap * scale;
                     screen.x = Mathf.Clamp(screen.x, halfWidth + 8f, Screen.width - halfWidth - 8f);
                     screen.y = Mathf.Clamp(screen.y, halfHeight + 8f, Screen.height - halfHeight - 8f);
                     line.Text.enabled = true;
@@ -307,8 +307,9 @@ internal static class DialogLines
         float scale = Screen.height / 1080f;
         tmp.font = asset;
         tmp.fontSize = LineFontSize * scale;
-        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.alignment = TextAlignmentOptions.Bottom;
         tmp.textWrappingMode = TextWrappingModes.Normal;
+        tmp.overflowMode = TextOverflowModes.Overflow;
         tmp.rectTransform.sizeDelta = new Vector2(LineWidth * scale, 140f * scale);
         tmp.color = TextColor;
         tmp.raycastTarget = false;
@@ -316,11 +317,11 @@ internal static class DialogLines
         {
             Material outline = new Material(asset.material);
             outline.EnableKeyword("OUTLINE_ON");
-            outline.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.25f);
+            outline.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.18f);
             outline.SetColor(ShaderUtilities.ID_OutlineColor, Color.black);
             tmp.fontMaterial = outline;
         }
-        tmp.outlineWidth = 0.25f;
+        tmp.outlineWidth = 0.18f;
         tmp.outlineColor = Color.black;
         tmp.text = text;
         line = new Line();

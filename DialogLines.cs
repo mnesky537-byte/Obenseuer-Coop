@@ -17,6 +17,7 @@ internal static class DialogLines
     private const float NpcHead = 2.0f;
     private const float PlayerHead = 1.75f;
     private const float HeadGap = 0.32f;
+    private const float TextGap = 0.12f;
     private const float LineFontSize = 0.55f;
     private const float LineWidth = 4.2f;
     private const float HoldSeconds = 25f;
@@ -39,6 +40,7 @@ internal static class DialogLines
         public TextMeshPro Text;
         public Transform Target;
         public Transform HeadBone;
+        public SkinnedMeshRenderer[] Skins;
         public Vector3 Position;
         public float Head;
         public float At;
@@ -262,6 +264,8 @@ internal static class DialogLines
             line.Target = target;
             line.HeadBone = HeadBone(target);
             if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
+            line.Skins = Skins(headSource);
+            if (line.Skins == null) line.Skins = Skins(target);
             line.Position = pos;
             line.Head = head;
             line.At = Time.unscaledTime;
@@ -301,6 +305,8 @@ internal static class DialogLines
         line.Target = target;
         line.HeadBone = HeadBone(target);
         if (line.HeadBone == null) line.HeadBone = HeadBone(headSource);
+        line.Skins = Skins(headSource);
+        if (line.Skins == null) line.Skins = Skins(target);
         line.Position = pos;
         line.Head = head;
         line.At = Time.unscaledTime;
@@ -309,9 +315,32 @@ internal static class DialogLines
 
     private static Vector3 Anchor(Line line)
     {
+        if (line.Skins != null)
+        {
+            float top = float.MinValue;
+            for (int i = 0; i < line.Skins.Length; i++)
+            {
+                SkinnedMeshRenderer skin = line.Skins[i];
+                if (skin == null || !skin.enabled || !skin.gameObject.activeInHierarchy) continue;
+                float y = skin.bounds.max.y;
+                if (y > top) top = y;
+            }
+            if (top > float.MinValue)
+            {
+                Vector3 p = line.Target != null ? line.Target.position : line.Position;
+                if (top - p.y >= 0.3f && top - p.y <= 3f) return new Vector3(p.x, top + TextGap, p.z);
+            }
+        }
         if (line.HeadBone != null) return line.HeadBone.position + Vector3.up * HeadGap;
         if (line.Target != null) return line.Target.position + Vector3.up * line.Head;
         return line.Position + Vector3.up * line.Head;
+    }
+
+    private static SkinnedMeshRenderer[] Skins(Transform root)
+    {
+        if (root == null) return null;
+        SkinnedMeshRenderer[] found = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        return found != null && found.Length > 0 ? found : null;
     }
 
     private static Transform HeadBone(Transform target)

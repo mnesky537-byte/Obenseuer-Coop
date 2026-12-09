@@ -249,8 +249,8 @@ internal static class InteractableGuard
         Add(table, SharedKind, "CraftingUpgrade", "toggles a workstation connection that is world state");
         Add(table, SharedKind, "FuelPump", "pays with the acting machine's money");
         Add(table, SharedKind, "MinitrainFuelTank", "takes liquid from the acting machine's inventory");
-        Add(table, SharedKind, "grow", "uproot and harvest change a savable plant");
-        Add(table, SharedKind, "GrowItem", "harvest changes the plant and the picker inventory");
+        Add(table, HandledKind, "grow", "FarmSync syncs the harvest of a savable plant");
+        Add(table, HandledKind, "GrowItem", "FarmSync syncs the harvest, the picker keeps the yield");
         Add(table, SharedKind, "InteractableCashRegister", "shop register, money is world state");
         Add(table, SharedKind, "InteractableFurnitureDisplay", "buys furniture into the world");
         Add(table, SharedKind, "InteractableItemRemover", "removes items out of world slots");

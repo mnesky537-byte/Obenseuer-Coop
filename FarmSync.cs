@@ -11,6 +11,7 @@ internal static class FarmSync
 {
     public const string Channel = "obenseuer.coop.farm";
     private const string PlantTag = "PLANT|";
+    private const string HarvestTag = "HARVEST|";
 
     private static readonly Dictionary<int, Item> items = new Dictionary<int, Item>();
 
@@ -56,12 +57,43 @@ internal static class FarmSync
         }
     }
 
+
+    // Harvesting only clears the spot (the game destroys the plant object and nulls the two
+    // fields), the yield goes to whoever picked it. So the guest harvests locally, keeps the
+    // crop, and the host clears the same spot without handing anything out twice.
+    public static void HarvestPostfix(GrowingSpot __instance, bool __0)
+    {
+        try
+        {
+            if (!Session.IsInLobby || !Session.IsGuest || !GuestSession.InHostWorld) return;
+            if (__instance == null) return;
+            string guid = __instance.GUID;
+            if (string.IsNullOrEmpty(guid)) return;
+            Session.Send(Session.HostId, Channel, HarvestTag + guid + "|" + (__0 ? 1 : 0), true);
+            CoopLog.Log.Info("farm: harvested " + guid + ", the host was told");
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("FarmSync.HarvestPostfix", e);
+        }
+    }
     public static void Handle(ulong from, string text)
     {
         try
         {
             if (!Session.IsHost || !Session.Peers.Contains(from)) return;
-            if (text == null || !text.StartsWith(PlantTag, StringComparison.Ordinal)) return;
+            if (text == null) return;
+            if (text.StartsWith(HarvestTag, StringComparison.Ordinal))
+            {
+                string[] h = text.Substring(HarvestTag.Length).Split('|');
+                if (h.Length < 2) return;
+                GrowingSpot hs = FindSpot(h[0]);
+                if (hs == null) return;
+                hs.HarvestPlant(h[1] == "1");
+                CoopLog.Log.Info("farm: harvested " + h[0] + " for " + from);
+                return;
+            }
+            if (!text.StartsWith(PlantTag, StringComparison.Ordinal)) return;
             string[] parts = text.Substring(PlantTag.Length).Split('|');
             if (parts.Length < 4) return;
             string guid = parts[0];

@@ -14,14 +14,14 @@ internal static class DialogLines
 {
     public const string Channel = "dlg";
 
-    private const float NpcHead = 2.0f;
-    private const float PlayerHead = 1.75f;
-    private const float HeadGap = 0.12f;
-    private const float TextGap = 0.08f;
-    private const float LineFontSize = 0.55f;
-    private const float LineWidth = 4.2f;
-    private const float HoldSeconds = 25f;
-    private const float FadeSeconds = 1.2f;
+    private const float NpcHead = 1.7f;
+    private const float PlayerHead = 1.6f;
+    private const float ScreenGap = 28f;
+    private const float LineFontSize = 24f;
+    private const float LineWidth = 560f;
+    private const float MaxDistance = 10f;
+    private const float NearDistance = 3f;
+    private const float MinScale = 0.3f;
     private const int MaxText = 280;
     private const int MaxLines = 8;
 
@@ -31,13 +31,14 @@ internal static class DialogLines
     private static readonly List<string> stale = new List<string>();
     private static TMP_FontAsset font;
     private static bool fontTried;
+    private static Canvas canvas;
     private static string localKey;
     private static bool installed;
 
     private sealed class Line
     {
         public GameObject Go;
-        public TextMeshPro Text;
+        public TextMeshProUGUI Text;
         public Transform Target;
         public Transform HeadBone;
         public SkinnedMeshRenderer[] Skins;
@@ -207,22 +208,45 @@ internal static class DialogLines
             if (lines.Count > 0)
             {
                 Camera cam = Camera.main;
-                float now = Time.unscaledTime;
                 stale.Clear();
                 foreach (KeyValuePair<string, Line> pair in lines)
                 {
                     Line line = pair.Value;
-                    if (line.Go == null)
+                    if (line.Go == null || line.Text == null)
                     {
                         stale.Add(pair.Key);
                         continue;
                     }
-                    line.Go.transform.position = Anchor(line);
-                    if (cam != null) line.Go.transform.rotation = cam.transform.rotation;
-                    float age = now - line.At;
-                    float alpha = age > HoldSeconds ? Mathf.Clamp01(1f - (age - HoldSeconds) / FadeSeconds) : 1f;
-                    if (line.Text != null) line.Text.alpha = alpha;
-                    if (alpha <= 0f) stale.Add(pair.Key);
+                    Vector3 world = Anchor(line);
+                    if (cam == null)
+                    {
+                        line.Text.enabled = false;
+                        stale.Add(pair.Key);
+                        continue;
+                    }
+                    float distance = Vector3.Distance(cam.transform.position, world);
+                    if (distance > MaxDistance)
+                    {
+                        line.Text.enabled = false;
+                        stale.Add(pair.Key);
+                        continue;
+                    }
+                    Vector3 screen = cam.WorldToScreenPoint(world);
+                    if (screen.z <= 0f)
+                    {
+                        line.Text.enabled = false;
+                        continue;
+                    }
+                    float scale = Screen.height / 1080f;
+                    float factor = distance <= NearDistance ? 1f : Mathf.Clamp(NearDistance / distance, MinScale, 1f);
+                    line.Text.rectTransform.localScale = Vector3.one * factor;
+                    screen.y += ScreenGap * scale;
+                    float halfWidth = line.Text.rectTransform.sizeDelta.x * 0.5f * factor;
+                    float halfHeight = line.Text.rectTransform.sizeDelta.y * 0.5f * factor;
+                    screen.x = Mathf.Clamp(screen.x, halfWidth + 8f, Screen.width - halfWidth - 8f);
+                    screen.y = Mathf.Clamp(screen.y, halfHeight + 8f, Screen.height - halfHeight - 8f);
+                    line.Text.enabled = true;
+                    line.Text.rectTransform.position = screen;
                 }
                 for (int i = 0; i < stale.Count; i++) ClearLocal(stale[i]);
             }
@@ -269,21 +293,25 @@ internal static class DialogLines
             if (line.Text != null)
             {
                 line.Text.text = text;
-                line.Text.alpha = 1f;
+                line.Text.enabled = true;
             }
             return;
         }
         if (lines.Count >= MaxLines) RemoveOldest();
         TMP_FontAsset asset = Font();
         if (asset == null) return;
-        GameObject go = new GameObject("CoopDialogLine");
-        TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+        EnsureCanvas();
+        GameObject go = new GameObject("CoopDialogLine", typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.transform.SetParent(canvas.transform, false);
+        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+        float scale = Screen.height / 1080f;
         tmp.font = asset;
-        tmp.fontSize = LineFontSize;
+        tmp.fontSize = LineFontSize * scale;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.textWrappingMode = TextWrappingModes.Normal;
-        tmp.rectTransform.sizeDelta = new Vector2(LineWidth, 1.2f);
+        tmp.rectTransform.sizeDelta = new Vector2(LineWidth * scale, 140f * scale);
         tmp.color = TextColor;
+        tmp.raycastTarget = false;
         if (asset.material != null)
         {
             Material outline = new Material(asset.material);
@@ -295,7 +323,6 @@ internal static class DialogLines
         tmp.outlineWidth = 0.25f;
         tmp.outlineColor = Color.black;
         tmp.text = text;
-        if (tmp.renderer != null) tmp.renderer.sortingOrder = 100;
         line = new Line();
         line.Go = go;
         line.Text = tmp;
@@ -310,6 +337,16 @@ internal static class DialogLines
         lines[key] = line;
     }
 
+    private static void EnsureCanvas()
+    {
+        if (canvas != null) return;
+        GameObject go = new GameObject("CoopDialogCanvas", typeof(RectTransform), typeof(Canvas));
+        UnityEngine.Object.DontDestroyOnLoad(go);
+        canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 32000;
+    }
+
     private static Vector3 Anchor(Line line)
     {
         Vector3 p = line.Target != null ? line.Target.position : line.Position;
@@ -317,7 +354,7 @@ internal static class DialogLines
         {
             Vector3 head = line.HeadBone.position;
             float dy = head.y - p.y;
-            if (dy >= 0.7f && dy <= 2.2f) return head + Vector3.up * HeadGap;
+            if (dy >= 0.7f && dy <= 2.2f) return head;
         }
         if (line.Skins != null)
         {
@@ -336,7 +373,7 @@ internal static class DialogLines
             if (count > 0 && top - p.y >= 0.3f && top - p.y <= 2.2f)
             {
                 center /= count;
-                return new Vector3(center.x, top + TextGap, center.z);
+                return new Vector3(center.x, top, center.z);
             }
         }
         if (line.Target != null) return p + Vector3.up * line.Head;

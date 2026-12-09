@@ -115,7 +115,7 @@ Everything in the panel applies immediately — no need to rejoin the lobby, rel
 
 ## Dialogue above heads
 
-When a player talks to an NPC, the dialogue line appears above the speaker: the NPC's line above the NPC, the player's chosen reply above the player. Skipping a line removes it above the head too. The text uses the character's head bone when it sits at a sane height, otherwise the skinned body bounds, so sitting and standing NPCs both get the line just above the head. Everyone in the same area sees it: the host and the guests broadcast their dialogues to each other.
+When a player talks to an NPC, the dialogue line appears above the speaker: the NPC's line above the NPC, the player's chosen reply above the player. Skipping a line removes it above the head too. The line is drawn on a screen-space overlay, so props and character heads never hide it. It stays while you are within 10 m of the speaker, keeps a constant size up to 3 m and shrinks further away. The text uses the character's head bone when it sits at a sane height, otherwise the skinned body bounds, so sitting and standing NPCs both get the line just above the head. Everyone in the same area sees it: the host and the guests broadcast their dialogues to each other.
 
 The font is Erika Ormig. Put `Erika Ormig.ttf` into `BepInEx\plugins\ObenseuerCoop\fonts\` (the build copies the `fonts` folder next to the DLL). Without the file the mod falls back to the font the game uses in its dialogue window.
 

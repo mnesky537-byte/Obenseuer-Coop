@@ -347,6 +347,22 @@ internal static partial class ItemGuest
         }
     }
 
+    public static void Resync()
+    {
+        try
+        {
+            snapScene = null;
+            snapHandle = 0;
+            nextHello = 0f;
+            SendHello(Time.unscaledTime);
+            CoopLog.Log.Info("item resync asked for " + (GameRefs.AreaId == null ? "none" : GameRefs.AreaId));
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("ItemGuest.Resync", e);
+        }
+    }
+
     private static void SendHello(float now)
     {
         string area = GameRefs.AreaId;
@@ -358,26 +374,10 @@ internal static partial class ItemGuest
     private static void ApplyDrop(Pending done)
     {
         if (!done.Local) return;
-        bool alive = DropAlive(done);
-        bool moved = false;
-        if (alive)
-        {
-            applying = true;
-            try
-            {
-                done.Data.DropItem(done.Count, done.DropAll && done.Data.amount == done.Count);
-                moved = true;
-            }
-            catch (Exception e)
-            {
-                CoopLog.Once("ItemGuest.ApplyDrop", e);
-            }
-            finally
-            {
-                applying = false;
-            }
-        }
-        if (!moved && (!alive || DropAlive(done))) RemoveById(done.ItemId, done.Count, done.Data == null ? null : done.Data.stack);
+        // The host already spawned the dropped item and will advertise it with a synced id.
+        // Dropping a second copy here left an id-less clone in the world that could not be
+        // picked up again, so only take the stack out of the guest inventory.
+        RemoveById(done.ItemId, done.Count, done.Data == null ? null : done.Data.stack);
         GuestProfile.AfterTransfer();
     }
 

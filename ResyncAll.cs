@@ -36,7 +36,8 @@ internal static class ResyncAll
             BuildGuest.Resync();
             FarmSync.OnSceneLoaded();
             TrashSync.RequestState();
-            CoopLog.Log.Info("resync: asked the host for the build snapshot and the plant list");
+            ItemGuest.Resync();
+            CoopLog.Log.Info("resync: asked the host for the build snapshot, the plant list, the trash list and the item list");
         }
         catch (Exception e)
         {

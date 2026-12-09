@@ -112,7 +112,7 @@ internal static partial class ItemHost
             if (scene == null || item.gameObject.scene.name != scene) continue;
             if (item.Item == null || item.Item.Item == null || item.amount <= 0) continue;
             bool dropped = playerDrops.Contains(item.GetInstanceID());
-            if (dropped ? (item.spawner != null || Respawns(item)) : Kept(item))
+            if (dropped ? item.spawner != null : Kept(item))
             {
                 CoopLog.Once("ItemHost.kept", "a spawned item a spawner, a respawn setting or the building system keeps is not broadcast: item " + item.Item.ID);
                 continue;

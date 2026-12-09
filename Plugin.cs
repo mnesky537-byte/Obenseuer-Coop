@@ -133,6 +133,7 @@ public class Plugin : BaseUnityPlugin
         VendGuest.Init();
         VendHooks.Install();
         if (!TenementRentHooks.Install()) CoopLog.Log.Error("the tenement rent guard did not install, a guest can be paid rent on top of the host");
+        if (!TenementSync.Install()) CoopLog.Log.Error("the tenement upgrade sync did not install, upgrades stay on the host");
         if (!TimerScale.Install(Config)) CoopLog.Log.Error("the timer scale hooks did not install, timed gameplay runs at real time");
         if (Config.Bind("Debug", "WorldShipSelfCheck", false, "Runs the join ticket pack and SHA-256 self check at start and logs the result.").Value) WorldShip.SelfCheck();
         if (Config.Bind("Debug", "GuestSpliceSelfCheck", false, "Runs the guest Globals splice self check at start and logs the result.").Value) GuestSplice.SelfCheck();
@@ -188,6 +189,7 @@ public class Plugin : BaseUnityPlugin
         if (!Session.Register(InteractableSync.Channel, InteractableSync.Handle)) CoopLog.Log.Error("channel " + InteractableSync.Channel + " is owned by another mod, interactable sync is off");
         if (!Session.Register(CraftWire.Channel, OnCraft)) CoopLog.Log.Error("channel " + CraftWire.Channel + " is owned by another mod, station crafting is off");
         if (!Session.Register(TimerScale.Channel, TimerScale.Handle)) CoopLog.Log.Error("channel " + TimerScale.Channel + " is owned by another mod, timer scaling is off");
+        if (!Session.Register(TenementSync.Channel, TenementSync.Handle)) CoopLog.Log.Error("channel " + TenementSync.Channel + " is owned by another mod, tenement upgrades are off");
         Events.SceneLoaded += scene =>
         {
             Hygiene.OnSceneLoaded(scene);

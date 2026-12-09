@@ -49,6 +49,9 @@ internal static class TrashSync
             if (string.IsNullOrEmpty(guid)) return;
             if (!removed.Add(guid)) return;
             Session.Send(Session.HostId, Channel, TakeTag + guid, true);
+            // Take only hands the junk over, it leaves the pile standing. The host drops its
+            // copy, so the guest has to drop its own or the two worlds disagree.
+            if (__instance.gameObject != null) UnityEngine.Object.Destroy(__instance.gameObject);
             CoopLog.Log.Info("trash: took " + guid + ", the host was told");
         }
         catch (Exception e)

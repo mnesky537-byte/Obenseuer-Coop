@@ -91,6 +91,7 @@ internal static class TrashSync
     private static bool Drop(string guid)
     {
         if (!removed.Add(guid)) return false;
+        int seen = 0;
         try
         {
             FurnitureTrash[] all = Resources.FindObjectsOfTypeAll<FurnitureTrash>();
@@ -98,10 +99,10 @@ internal static class TrashSync
             {
                 FurnitureTrash pile = all[i];
                 if (pile == null) continue;
+                if (pile.gameObject == null || !pile.gameObject.scene.IsValid()) continue;
+                seen++;
                 if (!string.Equals(pile.GUID, guid, StringComparison.Ordinal)) continue;
-                GameObject go = pile.gameObject;
-                if (go == null || !go.scene.IsValid()) continue;
-                UnityEngine.Object.Destroy(go);
+                UnityEngine.Object.Destroy(pile.gameObject);
                 return true;
             }
         }
@@ -109,6 +110,7 @@ internal static class TrashSync
         {
             CoopLog.Once("TrashSync.Drop", e);
         }
+        CoopLog.Log.Info("trash: no pile with GUID " + guid + " here, " + seen + " piles in the scene");
         return false;
     }
 }

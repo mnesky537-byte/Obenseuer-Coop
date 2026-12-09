@@ -137,6 +137,7 @@ internal static class GuestGateHooks
 
     public static bool ShopPrefix()
     {
+        if (GuestRules.AllowNpcTrade) return true;
         return Pass(GuestGate.KindShop, false);
     }
 

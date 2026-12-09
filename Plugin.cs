@@ -188,6 +188,7 @@ public class Plugin : BaseUnityPlugin
         Events.SceneLoaded += scene =>
         {
             Hygiene.OnSceneLoaded(scene);
+            FarmSync.OnSceneLoaded();
             PowerSync.OnSceneChanged();
             DoorSync.OnSceneChanged();
             Puppet.RemoveAll();

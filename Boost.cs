@@ -12,11 +12,13 @@ internal static class Boost
 {
     private static ConfigEntry<bool> highPriority;
     private static ConfigEntry<bool> astarThreads;
+    private static ConfigEntry<bool> runInBackground;
 
     internal static void Bind(ConfigFile config)
     {
         highPriority = config.Bind("Performance", "HighPriority", true,
             "Raises the process priority to High on start, so the scheduler prefers the game over background apps.");
+        runInBackground = config.Bind("Performance", "RunInBackground", true, "Keeps the game running when the window loses focus. Unity pauses it otherwise, which stalls world loads and drops a guest out of the session.");
         astarThreads = config.Bind("Performance", "AstarMultithreading", false,
             "Experimental: turns on the multithreaded pathfinding of the A* Pathfinding Project the game ships, if it is off. Path requests then run on worker threads instead of the main one.");
     }
@@ -24,6 +26,11 @@ internal static class Boost
     internal static void Install()
     {
         if (highPriority != null && highPriority.Value) Priority();
+        if (runInBackground != null && runInBackground.Value)
+        {
+            Application.runInBackground = true;
+            CoopLog.Log.Info("boost: the game keeps running in the background");
+        }
     }
 
     // A* is not initialised when the plugin wakes up, so the pathfinding part waits for the

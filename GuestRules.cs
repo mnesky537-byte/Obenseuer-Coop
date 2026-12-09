@@ -12,6 +12,7 @@ internal static class GuestRules
     private static ConfigEntry<bool> dialogueFallback;
     private static ConfigEntry<bool> localCleanup;
     private static ConfigEntry<bool> allowTheft;
+    private static ConfigEntry<bool> allowNpcTrade;
     private static ConfigEntry<string> localInteract;
     private static HashSet<string> localTypes = new HashSet<string>(StringComparer.Ordinal);
 
@@ -21,6 +22,7 @@ internal static class GuestRules
             "Lets a guest use the developer console. Off by default: console commands are not synced and can change the host's world behind their back.");
         dialogueFallback = config.Bind("Guest", "DialogueFallback", true,
             "When the host does not answer a talk request, the guest talks to the NPC locally instead of being refused. The dialogue runs only on the guest, the host does not see it.");
+        allowNpcTrade = config.Bind("Guest", "AllowNpcTrade", true, "Lets a guest trade with an NPC trader locally. The trader inventory comes from the host world copy, so the guest gets the goods, but the host does not see the money change.");
         allowTheft = config.Bind("Guest", "AllowTheft", true, "Host side: lets a guest take items out of a container the game marks as owned (theft), instead of the host refusing it with 'the owner does not allow it'.");
         localCleanup = config.Bind("Guest", "LocalCleanup", false,
             "Lets a guest pick up collectibles and trash without waiting for the host. The pickup is then not synced: the item stays for the host. Off by default.");
@@ -47,6 +49,11 @@ internal static class GuestRules
     internal static bool AllowTheft
     {
         get { return allowTheft == null || allowTheft.Value; }
+    }
+
+    internal static bool AllowNpcTrade
+    {
+        get { return allowNpcTrade == null || allowNpcTrade.Value; }
     }
 
     internal static bool AllowsLocal(string typeName)

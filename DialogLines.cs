@@ -25,7 +25,7 @@ internal static class DialogLines
     private const int MaxLines = 8;
 
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-    private static readonly Color TextColor = new Color(0.7f, 0.7f, 0.7f, 1f);
+    private static readonly Color TextColor = new Color(0.92f, 0.92f, 0.92f, 1f);
     private static readonly Dictionary<string, Line> lines = new Dictionary<string, Line>();
     private static readonly List<string> stale = new List<string>();
     private static TMP_FontAsset font;
@@ -283,7 +283,15 @@ internal static class DialogLines
         tmp.textWrappingMode = TextWrappingModes.Normal;
         tmp.rectTransform.sizeDelta = new Vector2(LineWidth, 1.2f);
         tmp.color = TextColor;
-        tmp.outlineWidth = 0.25f;
+        if (asset.material != null)
+        {
+            Material outline = new Material(asset.material);
+            outline.EnableKeyword("OUTLINE_ON");
+            outline.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.35f);
+            outline.SetColor(ShaderUtilities.ID_OutlineColor, Color.black);
+            tmp.fontMaterial = outline;
+        }
+        tmp.outlineWidth = 0.35f;
         tmp.outlineColor = Color.black;
         tmp.text = text;
         if (tmp.renderer != null) tmp.renderer.sortingOrder = 100;

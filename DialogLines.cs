@@ -16,7 +16,7 @@ internal static class DialogLines
 
     private const float NpcHead = 1.7f;
     private const float PlayerHead = 1.6f;
-    private const float ScreenGap = 45f;
+    private const float ScreenGap = 75f;
     private const float LineFontSize = 24f;
     private const float LineWidth = 560f;
     private const float MaxDistance = 10f;

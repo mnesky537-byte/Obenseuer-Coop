@@ -257,8 +257,9 @@ internal static class BuildHost
     private static FurnitureItem Find(string syncId)
     {
         FurnitureItem item;
-        if (syncId == null || !items.TryGetValue(syncId, out item) || item == null || item.Object == null) return null;
-        return item;
+        if (syncId != null && items.TryGetValue(syncId, out item) && item != null && item.Object != null) return item;
+        Reindex();
+        return syncId != null && items.TryGetValue(syncId, out item) && item != null && item.Object != null ? item : null;
     }
 
     private static List<FurnitureItem> Pieces(string manager)
@@ -315,10 +316,39 @@ internal static class BuildHost
     {
         string id;
         if (ids.TryGetValue(item.Object, out id)) return id;
+        // The game already gives every piece a GUID that both machines see, and it survives a
+        // reload. The old per-machine counter (h1, h2, ...) only matched when both sides had
+        // watched the same pieces being placed in the same order, which is why a move or a
+        // take was rejected with "not found" until the guest re-entered the area.
+        string stable = BuildRecon.GuidKey(item.Object);
+        if (!string.IsNullOrEmpty(stable))
+        {
+            ids[item.Object] = stable;
+            items[stable] = item;
+            return stable;
+        }
         id = Next();
         ids[item.Object] = id;
         items[id] = item;
         return id;
+    }
+
+    // Rebuilds the id table from the game itself. Called when a request names a piece this
+    // machine has not indexed yet, which is exactly what used to end in "not found".
+    private static void Reindex()
+    {
+        if (BuildingSystem.instance == null) return;
+        int before = items.Count;
+        foreach (FurnitureManager manager in BuildingSystem.instance.furnitureManagers)
+        {
+            if (manager == null || manager.gameObject == null || string.IsNullOrEmpty(manager.GUID)) continue;
+            foreach (FurnitureItem item in Building.GetPlacedFurniture(manager.GUID))
+            {
+                if (item == null || item.Object == null) continue;
+                IdFor(item);
+            }
+        }
+        if (items.Count != before) CoopLog.Log.Info("build: reindexed " + (items.Count - before) + " piece(s) from the game, " + items.Count + " known");
     }
 
     private static string Next()

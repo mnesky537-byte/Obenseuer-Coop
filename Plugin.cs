@@ -97,6 +97,7 @@ public class Plugin : BaseUnityPlugin
         if (!InteractableGuard.Install()) CoopLog.Log.Error("the interact guard did not install, unsupported interactables can still be used by a guest");
         CombatSync.Install();
         TrashSync.Install();
+        FarmSync.Install();
         Harvest.Install();
         AnimalSync.Install();
         ContainerHost.Init();
@@ -179,6 +180,7 @@ public class Plugin : BaseUnityPlugin
         if (!Session.Register(DynamiteSync.Channel, DynamiteSync.Handle)) CoopLog.Log.Error("channel " + DynamiteSync.Channel + " is owned by another mod, dynamite sync is off");
         if (!Session.Register(LiquidSync.Channel, LiquidSync.Handle)) CoopLog.Log.Error("channel " + LiquidSync.Channel + " is owned by another mod, liquid sync is off");
         if (!Session.Register(DoorSync.Channel, DoorSync.Handle)) CoopLog.Log.Error("channel " + DoorSync.Channel + " is owned by another mod, door and light sync is off");
+        if (!Session.Register(FarmSync.Channel, FarmSync.Handle)) CoopLog.Log.Error("channel " + FarmSync.Channel + " is owned by another mod, planting sync is off");
         if (!Session.Register(TrashSync.Channel, TrashSync.Handle)) CoopLog.Log.Error("channel " + TrashSync.Channel + " is owned by another mod, trash sync is off");
         if (!Session.Register(InteractableSync.Channel, InteractableSync.Handle)) CoopLog.Log.Error("channel " + InteractableSync.Channel + " is owned by another mod, interactable sync is off");
         if (!Session.Register(CraftWire.Channel, OnCraft)) CoopLog.Log.Error("channel " + CraftWire.Channel + " is owned by another mod, station crafting is off");

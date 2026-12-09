@@ -137,10 +137,13 @@ internal static partial class GuestWorld
             CoopLog.Log.Info("coop: the host sent no position, the guest stays at the scene entrypoint");
             return;
         }
-        Vector3 offset = Quaternion.Euler(0f, hostYaw, 0f) * Vector3.right * SpawnOffset;
-        Vector3 target = new Vector3(hostX, hostY, hostZ) + offset;
+        // Stand exactly where the host stands: their position is by definition walkable, and
+        // the old one metre side step could land the guest inside a wall, behind a wall in a
+        // closed room, or outside the level entirely. The raycast only snaps to the floor
+        // under the host and is ignored when it would move the guest far away.
+        Vector3 target = new Vector3(hostX, hostY, hostZ);
         RaycastHit hit;
-        if (Physics.Raycast(target + Vector3.up * GroundProbeUp, Vector3.down, out hit, GroundProbeUp + GroundProbeDown))
+        if (Physics.Raycast(target + Vector3.up * 1.5f, Vector3.down, out hit, 4f) && Mathf.Abs(hit.point.y - target.y) < 1.5f)
         {
             target = hit.point + Vector3.up * 0.1f;
         }

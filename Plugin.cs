@@ -53,6 +53,7 @@ public class Plugin : BaseUnityPlugin
         hostKey = Keybinds.Register(PluginGuid, "host", "Host co-op lobby", KeyCode.F8);
         leaveKey = Keybinds.Register(PluginGuid, "leave", "Leave co-op lobby", KeyCode.F7);
         CoopTeleport.Install();
+        ResyncAll.Install();
         AppearanceSync.Enabled = SendLookEntry.Value;
         WorldSync.SnapMinutes = ClockSnapEntry.Value;
         WorldSync.SmoothSeconds = ClockSmoothEntry.Value;
@@ -245,6 +246,7 @@ public class Plugin : BaseUnityPlugin
             Perf.Frame();
             Boost.LateInstall();
             LapStart();
+            ResyncAll.Tick();
             CoopTeleport.Tick();
             Lap("CoopTeleport.Tick");
             if (Pressed(hostKey)) HostKey();

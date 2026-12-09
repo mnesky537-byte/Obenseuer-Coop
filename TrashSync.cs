@@ -13,6 +13,8 @@ internal static class TrashSync
     public const string Channel = "obenseuer.coop.trash";
     private const string TakeTag = "TAKE|";
     private const string GoneTag = "GONE|";
+    private const string StateTag = "TSTATE|";
+    private const string ListTag = "TLIST|";
 
     private static readonly HashSet<string> removed = new HashSet<string>(StringComparer.Ordinal);
 
@@ -60,11 +62,78 @@ internal static class TrashSync
         }
     }
 
+    // Used by the manual resync: the host lists the piles it still has, the guest drops every
+    // pile it has that the host does not.
+    public static void RequestState()
+    {
+        try
+        {
+            if (!Session.IsInLobby || !Session.IsGuest || !GuestSession.InHostWorld) return;
+            Session.Send(Session.HostId, Channel, StateTag, true);
+        }
+        catch (Exception e)
+        {
+            CoopLog.Once("TrashSync.RequestState", e);
+        }
+    }
+
+    private static void SendList(ulong to)
+    {
+        FurnitureTrash[] all = Resources.FindObjectsOfTypeAll<FurnitureTrash>();
+        System.Text.StringBuilder text = new System.Text.StringBuilder(ListTag);
+        int count = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            FurnitureTrash pile = all[i];
+            if (pile == null || pile.gameObject == null || !pile.gameObject.scene.IsValid()) continue;
+            string guid = pile.GUID;
+            if (string.IsNullOrEmpty(guid)) continue;
+            text.Append(guid).Append(';');
+            count++;
+        }
+        Session.Send(to, Channel, text.ToString(), true);
+        CoopLog.Log.Info("trash: sent a list of " + count + " piles to " + to);
+    }
+
+    private static void ApplyList(string text)
+    {
+        HashSet<string> host = new HashSet<string>(StringComparer.Ordinal);
+        string[] entries = text.Substring(ListTag.Length).Split(';');
+        for (int i = 0; i < entries.Length; i++)
+        {
+            if (entries[i].Length > 0) host.Add(entries[i]);
+        }
+        FurnitureTrash[] all = Resources.FindObjectsOfTypeAll<FurnitureTrash>();
+        int dropped = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            FurnitureTrash pile = all[i];
+            if (pile == null || pile.gameObject == null || !pile.gameObject.scene.IsValid()) continue;
+            string guid = pile.GUID;
+            if (string.IsNullOrEmpty(guid) || host.Contains(guid)) continue;
+            UnityEngine.Object.Destroy(pile.gameObject);
+            dropped++;
+        }
+        CoopLog.Log.Info("trash: resync dropped " + dropped + " pile(s), the host has " + host.Count);
+    }
+
     public static void Handle(ulong from, string text)
     {
         try
         {
             if (text == null) return;
+            if (text.StartsWith(StateTag, StringComparison.Ordinal))
+            {
+                if (!Session.IsHost || !Session.Peers.Contains(from)) return;
+                SendList(from);
+                return;
+            }
+            if (text.StartsWith(ListTag, StringComparison.Ordinal))
+            {
+                if (Session.IsHost) return;
+                ApplyList(text);
+                return;
+            }
             if (text.StartsWith(TakeTag, StringComparison.Ordinal))
             {
                 if (!Session.IsHost) return;

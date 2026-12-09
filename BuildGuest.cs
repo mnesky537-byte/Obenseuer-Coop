@@ -244,7 +244,7 @@ internal static partial class BuildGuest
         Session.Send(FreeRoam.Authority, BuildWire.Channel, BuildWire.Hello(area), true);
     }
 
-    private static void Resync()
+    internal static void Resync()
     {
         string area = GameRefs.AreaId;
         if (area == null) return;

@@ -16,6 +16,7 @@ internal static class BuildHost
     private const string ModPrefix = "obx:";
     private static readonly Dictionary<GameObject, string> ids = new Dictionary<GameObject, string>();
     private static readonly Dictionary<string, FurnitureItem> items = new Dictionary<string, FurnitureItem>();
+    private static readonly HashSet<string> announced = new HashSet<string>();
     private static readonly Dictionary<ulong, Queue<string>> outbox = new Dictionary<ulong, Queue<string>>();
     private static readonly Dictionary<ulong, Requester> requesters = new Dictionary<ulong, Requester>();
     private static readonly List<GameObject> dead = new List<GameObject>();
@@ -92,6 +93,7 @@ internal static class BuildHost
     {
         ids.Clear();
         items.Clear();
+        announced.Clear();
         outbox.Clear();
         requesters.Clear();
         BuildRecon.Reset();
@@ -109,6 +111,7 @@ internal static class BuildHost
         mappedScene = scene;
         ids.Clear();
         items.Clear();
+        announced.Clear();
         CoopLog.Log.Info("build ids start for scene " + (scene == null ? "none" : scene));
     }
 
@@ -368,7 +371,9 @@ internal static class BuildHost
                 return;
             }
             if (!Replicable(item) || !ManagerIn(scene, item.AreaId)) return;
-            if (ids.ContainsKey(item.Object)) return;
+            string key = IdFor(item);
+            // The scan may already have indexed this piece, which used to swallow the ADD and leave the other side without it until the next full snapshot.
+            if (!announced.Add(key)) return;
             if (CoopDebug.On("build")) CoopDebug.Event("build", "add", "sent ADD of furniture " + item.Id + " in " + item.AreaId + " scene " + scene);
             Broadcast(scene, BuildWire.Add(PieceOf(scene, item.AreaId, item)));
         }

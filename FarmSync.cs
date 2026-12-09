@@ -28,6 +28,12 @@ internal static class FarmSync
             Harmony harmony = new Harmony(Plugin.PluginGuid + ".farm");
             harmony.Patch(add, postfix: new HarmonyMethod(typeof(FarmSync), "AddPlantPostfix"));
             CoopLog.Log.Info("farm: planting sync installed on GrowingSpot.AddPlant");
+            MethodBase harvest = AccessTools.Method(typeof(GrowingSpot), "HarvestPlant", new[] { typeof(bool) });
+            if (harvest != null)
+            {
+                harmony.Patch(harvest, postfix: new HarmonyMethod(typeof(FarmSync), "HarvestPostfix"));
+                CoopLog.Log.Info("farm: harvest sync installed on GrowingSpot.HarvestPlant");
+            }
             return true;
         }
         catch (Exception e)

@@ -21,6 +21,11 @@ internal static class TimerScale
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     private static ConfigEntry<float> speed;
+
+    internal static ConfigEntry<float> SpeedEntry
+    {
+        get { return speed; }
+    }
     private static Harmony harmony;
     private static bool installed;
     private static float factor = Off;

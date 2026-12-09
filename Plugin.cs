@@ -26,10 +26,10 @@ public class Plugin : BaseUnityPlugin
     private const ulong MirrorId = 0;
     private static readonly List<ulong> shown = new List<ulong>();
 
-    private ConfigEntry<bool> syncLooks;
-    private ConfigEntry<bool> mirrorPuppet;
-    private ConfigEntry<float> clockSnapMinutes;
-    private ConfigEntry<float> clockSmoothSeconds;
+    internal static ConfigEntry<bool> SendLookEntry;
+    internal static ConfigEntry<bool> MirrorPuppetEntry;
+    internal static ConfigEntry<float> ClockSnapEntry;
+    internal static ConfigEntry<float> ClockSmoothEntry;
     private ModKeybind hostKey;
     private ModKeybind leaveKey;
     private Vector3 lastPos;
@@ -46,16 +46,16 @@ public class Plugin : BaseUnityPlugin
         Boost.Bind(Config);
         GuestRules.Bind(Config);
         Hygiene.Bind(Config);
-        syncLooks = Config.Bind("Coop", "SendLook", true, "Sends your look to the other players. A look received from another player is always applied to their puppet. The old SyncLooks key is no longer read.");
-        mirrorPuppet = Config.Bind("General", "DebugMirrorPuppet", false, "Solo test: spawns a puppet of the local player 2 m in front. Its look follows SyncLooks.");
-        clockSnapMinutes = Config.Bind("General", "ClockSnapMinutes", 5f, "Guest clock: a drift from the host clock above this many game minutes snaps at once. Smaller drift is glided.");
-        clockSmoothSeconds = Config.Bind("General", "ClockSmoothSeconds", 2f, "Guest clock: time constant, in real seconds, for gliding toward the host clock.");
+        SendLookEntry = Config.Bind("Coop", "SendLook", true, "Sends your look to the other players. A look received from another player is always applied to their puppet. The old SyncLooks key is no longer read.");
+        MirrorPuppetEntry = Config.Bind("General", "DebugMirrorPuppet", false, "Solo test: spawns a puppet of the local player 2 m in front. Its look follows SyncLooks.");
+        ClockSnapEntry = Config.Bind("General", "ClockSnapMinutes", 5f, "Guest clock: a drift from the host clock above this many game minutes snaps at once. Smaller drift is glided.");
+        ClockSmoothEntry = Config.Bind("General", "ClockSmoothSeconds", 2f, "Guest clock: time constant, in real seconds, for gliding toward the host clock.");
         hostKey = Keybinds.Register(PluginGuid, "host", "Host co-op lobby", KeyCode.F8);
         leaveKey = Keybinds.Register(PluginGuid, "leave", "Leave co-op lobby", KeyCode.F7);
         CoopTeleport.Install();
-        AppearanceSync.Enabled = syncLooks.Value;
-        WorldSync.SnapMinutes = clockSnapMinutes.Value;
-        WorldSync.SmoothSeconds = clockSmoothSeconds.Value;
+        AppearanceSync.Enabled = SendLookEntry.Value;
+        WorldSync.SnapMinutes = ClockSnapEntry.Value;
+        WorldSync.SmoothSeconds = ClockSmoothEntry.Value;
         WorldHooks.Install();
         CoopLog.Log.Info("steam profiler: " + SteamProfiler.Install());
         NewGameAdopt.Install();
@@ -79,6 +79,7 @@ public class Plugin : BaseUnityPlugin
         if (!DeveloperConsoleHooks.Install()) CoopLog.Log.Error("the developer console guard did not install, a guest can still run console commands");
         if (!MenuLoadHooks.Install()) CoopLog.Log.Error("the menu load guard did not install, a guest can still load a save from the menu");
         DialogueProbe.Install();
+        if (!DialogLines.Install()) CoopLog.Log.Error("the dialogue line hooks did not install, overhead dialogue is off");
         GuestWorld.Init();
         HostTravel.Install();
         FreeRoam.Install();
@@ -173,6 +174,7 @@ public class Plugin : BaseUnityPlugin
         if (!Session.Register(CombatSync.Channel, CombatSync.Handle)) CoopLog.Log.Error("channel " + CombatSync.Channel + " is owned by another mod, hit sync is off");
         if (!Session.Register(CoopUi.Channel, CoopUi.Handle)) CoopLog.Log.Error("channel " + CoopUi.Channel + " is owned by another mod, the mod check is off");
         if (!Session.Register(CoopChat.Channel, CoopChat.Handle)) CoopLog.Log.Error("channel " + CoopChat.Channel + " is owned by another mod, the text chat is off");
+        if (!Session.Register(DialogLines.Channel, DialogLines.Handle)) CoopLog.Log.Error("channel " + DialogLines.Channel + " is owned by another mod, overhead dialogue is off");
         if (!Session.Register(PowerSync.Channel, PowerSync.Handle)) CoopLog.Log.Error("channel power is owned by another mod, live power sync is off");
         if (!Session.Register(DynamiteSync.Channel, DynamiteSync.Handle)) CoopLog.Log.Error("channel " + DynamiteSync.Channel + " is owned by another mod, dynamite sync is off");
         if (!Session.Register(LiquidSync.Channel, LiquidSync.Handle)) CoopLog.Log.Error("channel " + LiquidSync.Channel + " is owned by another mod, liquid sync is off");
@@ -212,6 +214,7 @@ public class Plugin : BaseUnityPlugin
             TalkGuest.OnSceneChanged();
             PrisonLocal.OnSceneChanged();
             ItemHost.ForgetDrops();
+            DialogLines.OnSceneChanged();
         };
         PlayerLook.Changed += AppearanceSync.OnChanged;
         Boost.Install();
@@ -311,9 +314,11 @@ public class Plugin : BaseUnityPlugin
             Lap("AnimalSync.Tick");
             LookPin.Tick();
             Lap("LookPin.Tick");
+            DialogLines.Tick();
+            Lap("DialogLines.Tick");
             AppearanceSync.Tick();
             Lap("AppearanceSync.Tick");
-            if (mirrorPuppet.Value) Mirror();
+            if (MirrorPuppetEntry.Value) Mirror();
             Lap("Mirror");
             DrivePuppets();
             Lap("DrivePuppets");
@@ -724,7 +729,7 @@ public class Plugin : BaseUnityPlugin
         Vector3 pos = body.position + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * MirrorDistance;
         Puppet.Target(MirrorId, "Mirror", pos, yaw + 180f);
         Puppet.SetVisible(MirrorId, true);
-        if (!syncLooks.Value || now < nextMirrorLook) return;
+        if (!SendLookEntry.Value || now < nextMirrorLook) return;
         nextMirrorLook = now + MirrorLookInterval;
         string look = AppearanceSync.Local();
         if (look != null) Puppet.SetLook(MirrorId, look);

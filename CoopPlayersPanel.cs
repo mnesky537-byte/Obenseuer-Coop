@@ -504,7 +504,7 @@ internal static class CoopPlayersPanel
         GUI.Label(new Rect(r.x + pad, r.y + (r.height - 20f * scale) * 0.5f, r.width - buttonWidth - 3f * pad, 20f * scale), HintText, hint);
     }
 
-    private static void DrawBox(Rect r, Color color)
+    internal static void DrawBox(Rect r, Color color)
     {
         Texture2D texture = Rounded;
         float u = Slice / texture.width;
@@ -548,7 +548,7 @@ internal static class CoopPlayersPanel
         GUI.color = old;
     }
 
-    private static void Fill(Rect r, Color color)
+    internal static void Fill(Rect r, Color color)
     {
         Color old = GUI.color;
         GUI.color = color;

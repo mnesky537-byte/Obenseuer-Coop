@@ -40,6 +40,11 @@ internal static class CoopMap
     private static TMP_FontAsset font;
     private static BepInEx.Configuration.ConfigEntry<bool> show;
 
+    internal static BepInEx.Configuration.ConfigEntry<bool> ShowEntry
+    {
+        get { return show; }
+    }
+
     private sealed class Marker
     {
         public GameObject Root;

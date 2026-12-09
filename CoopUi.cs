@@ -187,6 +187,7 @@ internal static class CoopUi
             CoopAlert.Draw();
             CoopAlert.DrawWaiting();
             CoopChat.Draw();
+            if (Paused && !DeathOpen) CoopConfigPanel.Draw();
             if (!Session.IsInLobby) return;
             Styles();
             if (DeathOpen)

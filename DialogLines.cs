@@ -315,6 +315,12 @@ internal static class DialogLines
 
     private static Vector3 Anchor(Line line)
     {
+        Vector3 p = line.Target != null ? line.Target.position : line.Position;
+        if (line.HeadBone != null)
+        {
+            float dy = line.HeadBone.position.y - p.y;
+            if (dy >= 0.7f && dy <= 2.2f) return line.HeadBone.position + Vector3.up * HeadGap;
+        }
         if (line.Skins != null)
         {
             float top = float.MinValue;
@@ -325,14 +331,9 @@ internal static class DialogLines
                 float y = skin.bounds.max.y;
                 if (y > top) top = y;
             }
-            if (top > float.MinValue)
-            {
-                Vector3 p = line.Target != null ? line.Target.position : line.Position;
-                if (top - p.y >= 0.3f && top - p.y <= 3f) return new Vector3(p.x, top + TextGap, p.z);
-            }
+            if (top > float.MinValue && top - p.y >= 0.3f && top - p.y <= 2.2f) return new Vector3(p.x, top + TextGap, p.z);
         }
-        if (line.HeadBone != null) return line.HeadBone.position + Vector3.up * HeadGap;
-        if (line.Target != null) return line.Target.position + Vector3.up * line.Head;
+        if (line.Target != null) return p + Vector3.up * line.Head;
         return line.Position + Vector3.up * line.Head;
     }
 
